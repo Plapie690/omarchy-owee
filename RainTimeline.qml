@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Commons as Commons
 import "WeatherModel.js" as WeatherModel
+import "WeatherStrings.js" as WeatherStrings
 
 Item {
   id: root
@@ -16,7 +17,7 @@ Item {
   implicitHeight: content.implicitHeight
   activeFocusOnTab: true
   Accessible.role: Accessible.Button
-  Accessible.name: "Hourly rain or snow chance. "+detail+". Use Left and Right to explore hours."
+  Accessible.name: WeatherStrings.translate("Hourly rain or snow chance. ")+detail+WeatherStrings.translate(". Use Left and Right to explore hours.")
   Accessible.onPressAction: { forceActiveFocus(); selectedHour=peak?peak.hour:0 }
   onHoursChanged: selectedHour=-1
 
@@ -36,10 +37,10 @@ Item {
       var p=slots[selectedHour]
       return clock(selectedHour)+"–"+clock(selectedHour+1)+" · "+(p===null?"no hourly data":chance(p)+"% chance")
     }
-    if(!peak) return typeof dailyProbability==="number"&&isFinite(dailyProbability)?"Day chance: up to "+chance(Math.max(0,Math.min(100,Math.round(dailyProbability))))+"% · hourly detail unavailable":"Hourly rain / snow forecast unavailable"
-    if(peak.chance===0) return "Rain / snow chance: 0% in available hours"
-    if((hourDetails[peak.hour]||[]).length>1)return "Peak chance: "+chance(peak.chance)+"% · "+clock(peak.hour)+" (repeated clock hour)";
-    return "Peak chance: "+chance(peak.chance)+"% · "+clock(peak.hour)+"–"+clock(peak.hour+1)
+    if(!peak) return typeof dailyProbability==="number"&&isFinite(dailyProbability)?WeatherStrings.translate("Day chance: up to ")+chance(Math.max(0,Math.min(100,Math.round(dailyProbability))))+"% · hourly detail unavailable":WeatherStrings.translate("Hourly rain / snow forecast unavailable")
+    if(peak.chance===0) return WeatherStrings.translate("Rain / snow chance: 0% in available hours")
+    if((hourDetails[peak.hour]||[]).length>1)return WeatherStrings.translate("Peak chance: ")+chance(peak.chance)+"% · "+clock(peak.hour)+" (repeated clock hour)";
+    return WeatherStrings.translate("Peak chance: ")+chance(peak.chance)+"% · "+clock(peak.hour)+"–"+clock(peak.hour+1)
   }
   function pick(x) { selectedHour=Math.max(0,Math.min(23,Math.floor(x/Math.max(1,band.width)*24))) }
   function step(delta) { selectedHour=Math.max(0,Math.min(23,(selectedHour<0?(peak?peak.hour:0):selectedHour)+delta)) }

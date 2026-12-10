@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Commons
 import qs.Ui
+import "WeatherStrings.js" as WeatherStrings
 
 BarWidget {
   id: root
@@ -40,7 +41,7 @@ BarWidget {
     implicitHeight: vertical ? weatherContent.implicitHeight + nativeBearings : barSize
     tooltipText: "OWEE 1.3.5 · click to open"
     Accessible.role: Accessible.Button
-    Accessible.name: "Weather: " + (loader.item ? loader.item.barTemperature : "—")
+    Accessible.name: WeatherStrings.translate("Weather: ") + (loader.item ? loader.item.barTemperature : "—")
     Accessible.onPressAction: if (loader.item) loader.item.toggle()
     Item {
       id: weatherContent

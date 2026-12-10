@@ -53,6 +53,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plugin", nargs="?", type=Path, default=ROOT)
     parser.add_argument("--log", type=Path, default=ROOT / "qa/runtime-qml.log")
+    parser.add_argument("--language", choices=("en", "ru"), default="en")
     parser.add_argument("--expected-version", default=json.loads((ROOT / "manifest.json").read_text())["version"], help="Manifest version under test")
     args = parser.parse_args()
     version = json.loads((args.plugin / "manifest.json").read_text())["version"]
@@ -61,6 +62,12 @@ def main():
     shell = Path(os.environ.get("OMARCHY_PATH", "/usr/share/omarchy")) / "shell"
     with tempfile.TemporaryDirectory(prefix="pixel-weather-qa-") as tmp:
         base = Path(tmp)
+        language_file = base / "language"
+        language_file.write_text(args.language + "\n")
+        weather_label, condition, notification_city = {
+            "en": ("Weather", "Partly cloudy", "Bar & notification city"),
+            "ru": ("Погода", "Переменная облачность", "Город для панели и уведомлений"),
+        }[args.language]
         for directory in ("Commons", "Ui", "services"):
             (base / directory).symlink_to(shell / directory, target_is_directory=True)
         plugin = base / "plugin"
@@ -95,6 +102,10 @@ def main():
         optional = ""
         checks = '''
     var p = panelLoader.item
+    var weatherTab = findNamed(p.qaPopupContent, "nav-weather")
+    if (!weatherTab || weatherTab.text !== WEATHER_LABEL || p.description(2) !== CONDITION_LABEL) {
+      console.error("QA_FAIL: weather interface language"); Qt.exit(1); return
+    }
     var viewport = findNamed(p.qaPopupContent, "weather-viewport")
     if (!viewport) { console.error("QA_FAIL: viewport missing"); Qt.exit(1); return }
     viewport.contentY = 300
@@ -166,7 +177,7 @@ def main():
     if (!notificationSettings.item || !notificationSettings.item.expanded || !notificationSettings.item.config.enabled) {
       console.error("QA_FAIL: notification controls not instantiated"); Qt.exit(1); return
     }
-    if (!hasText(notificationSettings.item, "Lyon") || !hasText(notificationSettings.item, "Bar & notification city")) {
+    if (!hasText(notificationSettings.item, "Lyon") || !hasText(notificationSettings.item, NOTIFICATION_CITY_LABEL)) {
       console.error("QA_FAIL: notifications do not identify the primary city"); Qt.exit(1); return
     }
 '''
@@ -246,6 +257,9 @@ def main():
       })
     })
 '''
+        checks = (checks.replace("WEATHER_LABEL", json.dumps(weather_label))
+                  .replace("CONDITION_LABEL", json.dumps(condition))
+                  .replace("NOTIFICATION_CITY_LABEL", json.dumps(notification_city)))
         (base / "shell.qml").write_text('''//@ pragma OmarchyLoadPatch
 import QtQuick
 import Quickshell
@@ -293,7 +307,8 @@ ShellRoot {
 }
 ''')
         env = os.environ.copy()
-        env.update(QT_QPA_PLATFORM="wayland", QT_QUICK_BACKEND="software", XDG_STATE_HOME=str(base / "state"))
+        env.update(QT_QPA_PLATFORM="wayland", QT_QUICK_BACKEND="software", XDG_STATE_HOME=str(base / "state"),
+                   OMARCHY_LANGUAGE_FILE=str(language_file))
         proc = subprocess.run(["timeout", "5s", "quickshell", "--no-color", "-p", str(base)], env=env,
                               text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=15)
         print(proc.stdout, end="")

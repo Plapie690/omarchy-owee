@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons as Commons
+import "WeatherStrings.js" as WeatherStrings
 
 Item {
   id: root
@@ -172,7 +173,7 @@ Item {
     id: instructions
     width: parent.width
     visible: root.editing
-    text: "Drag cards by the ⠿ handle or use the arrows. Escape cancels the move."
+    text: WeatherStrings.translate("Drag cards by the ⠿ handle or use the arrows. Escape cancels the move.")
     color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap
   }
 
@@ -220,7 +221,7 @@ Item {
           }
         }
         PText { objectName: "value-" + tile.modelData; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: tile.info.value || "—"; font.pixelSize: tile.modelData === "pollen" || tile.modelData === "sun" ? Commons.Style.font.heading : Commons.Style.font.display; elide: Text.ElideRight }
-        PText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: (tile.cardHidden && root.editing ? "Hidden · " : "") + (tile.info.detail || ""); font.pixelSize: Commons.Style.font.bodySmall; color: root.muted; elide: Text.ElideRight }
+        PText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: (tile.cardHidden && root.editing ? WeatherStrings.translate("Hidden · ") : "") + (tile.info.detail || ""); font.pixelSize: Commons.Style.font.bodySmall; color: root.muted; elide: Text.ElideRight }
         MetricVisual {
           objectName: "visual-" + tile.modelData
           width: parent.width; height: Commons.Style.space(52)
@@ -249,7 +250,7 @@ Item {
         border.color: Commons.Color.accent
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: "Move " + root.title(tile.info, tile.modelData) + ". Use Ctrl and arrow keys to reorder."
+        Accessible.name: WeatherStrings.translate("Move ") + root.title(tile.info, tile.modelData) + WeatherStrings.translate(". Use Ctrl and arrow keys to reorder.")
         PText { anchors.centerIn: parent; text: "⠿"; font.pixelSize: Commons.Style.font.iconLarge }
         Keys.onPressed: function(event) {
           if (!(event.modifiers & Qt.ControlModifier)) return
@@ -272,9 +273,9 @@ Item {
         anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: Commons.Style.space(12)
         visible: root.editing
         spacing: Commons.Style.space(6)
-        EditButton { objectName: "up-" + tile.modelData; label: "↑"; accessibleLabel: "Move up: " + root.title(tile.info, tile.modelData); enabled: root.canEdit && tile.index > 0; onClicked: root.moveCard(tile.modelData, -1) }
-        EditButton { objectName: "down-" + tile.modelData; label: "↓"; accessibleLabel: "Move down: " + root.title(tile.info, tile.modelData); enabled: root.canEdit && tile.index < root.order.length - 1; onClicked: root.moveCard(tile.modelData, 1) }
-        EditButton { objectName: "toggle-" + tile.modelData; width: Commons.Style.space(68); label: tile.cardHidden ? "Show" : "Hide"; accessibleLabel: label + " " + root.title(tile.info, tile.modelData); enabled: root.canEdit; onClicked: root.toggleCard(tile.modelData) }
+        EditButton { objectName: "up-" + tile.modelData; label: "↑"; accessibleLabel: WeatherStrings.translate("Move up: ") + root.title(tile.info, tile.modelData); enabled: root.canEdit && tile.index > 0; onClicked: root.moveCard(tile.modelData, -1) }
+        EditButton { objectName: "down-" + tile.modelData; label: "↓"; accessibleLabel: WeatherStrings.translate("Move down: ") + root.title(tile.info, tile.modelData); enabled: root.canEdit && tile.index < root.order.length - 1; onClicked: root.moveCard(tile.modelData, 1) }
+        EditButton { objectName: "toggle-" + tile.modelData; width: Commons.Style.space(68); label: tile.cardHidden ? WeatherStrings.translate("Show") : WeatherStrings.translate("Hide"); accessibleLabel: label + " " + root.title(tile.info, tile.modelData); enabled: root.canEdit; onClicked: root.toggleCard(tile.modelData) }
       }
     }
   }
@@ -296,7 +297,7 @@ Item {
       PText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: preview.info.value || "—"; font.pixelSize: root.draggingId === "pollen" || root.draggingId === "sun" ? Commons.Style.font.heading : Commons.Style.font.display; elide: Text.ElideRight }
       PText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: preview.info.detail || ""; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; elide: Text.ElideRight }
       MetricVisual { width: parent.width; height: Commons.Style.space(52); kind: root.draggingId; reading: typeof preview.info.reading === "number" ? preview.info.reading : NaN; direction: typeof preview.info.direction === "number" ? preview.info.direction : NaN; dayProgress: typeof preview.info.progress === "number" ? preview.info.progress : NaN }
-      PText { width: parent.width; text: root.targetIndex < 0 ? "Outside the grid · cancel" : "Release to place here"; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
+      PText { width: parent.width; text: root.targetIndex < 0 ? WeatherStrings.translate("Outside the grid · cancel") : WeatherStrings.translate("Release to place here"); color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
     }
   }
 }

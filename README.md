@@ -90,7 +90,7 @@ They demonstrate the layout and interactions, rather than a live forecast.
   <img src="assets/screenshots/settings.png" width="360" alt="Settings for automatic refresh, system or manual temperature units, date and number formats, cards and optional notifications">
 </p>
 
-The interface stays in English. Select **System** to follow your desktop's
+The interface follows the Omarchy display language for Russian and falls back to English. Select **System** to follow your desktop's
 measurement system or date and number formats. Manual Celsius/Fahrenheit choices
 remain available. Notifications are opt-in and support thresholds, quiet hours
 and a daily summary.

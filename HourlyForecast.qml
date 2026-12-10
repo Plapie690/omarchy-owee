@@ -2,6 +2,7 @@ import QtQuick
 import qs.Commons as Commons
 import qs.Ui as Ui
 import "WeatherModel.js" as WeatherModel
+import "WeatherStrings.js" as WeatherStrings
 
 ForecastSurface {
   id: root
@@ -37,18 +38,18 @@ ForecastSurface {
   function summary() {
     var peak=null
     for (var i=0;i<samples.length;i++) if (samples[i].probability!==null && (peak===null || samples[i].probability>peak.probability)) peak=samples[i]
-    if (peak===null) return "Rain / snow chance unavailable"
-    if (peak.probability===0) return "Bars: rain / snow chance · 0% in available hours"
+    if (peak===null) return WeatherStrings.translate("Rain / snow chance unavailable")
+    if (peak.probability===0) return WeatherStrings.translate("Bars: rain / snow chance · 0% in available hours")
     var reference=current && current.time ? String(current.time).slice(0,10) : samples[0].stamp.slice(0,10)
     var interval=peak.interval?{date:peak.interval.date,label:(formats?formats.cityTime(String(peak.interval.start_local)):String(peak.interval.start_local).slice(11,16))+"–"+(formats?formats.cityTime(String(peak.interval.end_local)):String(peak.interval.end_local).slice(11,16))}:WeatherModel.rainInterval(peak.stamp)
     if(interval && !peak.interval && formats)interval.label=formats.clockHour(interval.hour)+"–"+formats.clockHour(interval.hour+1)
     var day=interval?interval.date:peak.stamp.slice(0,10), when=interval?interval.label:peak.time
     if(day!==reference || stale) {
-      var label=WeatherModel.dayLabel(day,reference,stale)
-      if(formats && label!=="Tomorrow" && label!=="Today")label=formats.day(day)
-      when=(label==="Tomorrow"?"tomorrow":label)+" "+when
+      var label=WeatherStrings.translate(WeatherModel.dayLabel(day,reference,stale))
+      if(formats && label!==WeatherStrings.translate("Tomorrow") && label!==WeatherStrings.translate("Today"))label=formats.day(day)
+      when=(label===WeatherStrings.translate("Tomorrow")?"tomorrow":label)+" "+when
     }
-    return "Bars: rain / snow chance · peak "+(formats?formats.number(peak.probability):peak.probability)+"% · "+when
+    return WeatherStrings.translate("Bars: rain / snow chance · peak ")+(formats?formats.number(peak.probability):peak.probability)+"% · "+when
   }
   function center(index) { return (rightToLeft ? samples.length - index - 1 : index) * cell + cell / 2 }
   function move(direction) {
@@ -58,15 +59,15 @@ ForecastSurface {
   Item {
     id: title
     width: parent.width; height: Commons.Style.space(34)
-    PText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Hourly forecast · °"+root.unit; font.pixelSize: Commons.Style.font.subtitle; font.bold: true }
+    PText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: WeatherStrings.translate("Hourly forecast · °")+root.unit; font.pixelSize: Commons.Style.font.subtitle; font.bold: true }
     Row {
       anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: Commons.Style.space(4)
-      Ui.Button { objectName: "hourly-previous"; text: root.rightToLeft ? "›" : "‹"; width: Commons.Style.space(30); height: Commons.Style.space(30); focusable: true; bordered: true; enabled: strip.contentWidth > strip.width && (root.rightToLeft ? strip.contentX < strip.contentWidth-strip.width : strip.contentX > 0); Accessible.name: "Earlier hours"; onClicked: root.move(-1) }
-      Ui.Button { objectName: "hourly-next"; text: root.rightToLeft ? "‹" : "›"; width: Commons.Style.space(30); height: Commons.Style.space(30); focusable: true; bordered: true; enabled: strip.contentWidth > strip.width && (root.rightToLeft ? strip.contentX > 0 : strip.contentX < strip.contentWidth-strip.width); Accessible.name: "Later hours"; onClicked: root.move(1) }
+      Ui.Button { objectName: "hourly-previous"; text: root.rightToLeft ? "›" : "‹"; width: Commons.Style.space(30); height: Commons.Style.space(30); focusable: true; bordered: true; enabled: strip.contentWidth > strip.width && (root.rightToLeft ? strip.contentX < strip.contentWidth-strip.width : strip.contentX > 0); Accessible.name: WeatherStrings.translate("Earlier hours"); onClicked: root.move(-1) }
+      Ui.Button { objectName: "hourly-next"; text: root.rightToLeft ? "‹" : "›"; width: Commons.Style.space(30); height: Commons.Style.space(30); focusable: true; bordered: true; enabled: strip.contentWidth > strip.width && (root.rightToLeft ? strip.contentX > 0 : strip.contentX < strip.contentWidth-strip.width); Accessible.name: WeatherStrings.translate("Later hours"); onClicked: root.move(1) }
     }
   }
   PText { objectName: "hourly-rain-explanation"; width: parent.width; visible: root.samples.length>0; text: root.precipitationSummary; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
-  PText { id: empty; width: parent.width; visible: !root.samples.length; text: "Hourly forecast unavailable"; color: root.muted; font.pixelSize: Commons.Style.font.body }
+  PText { id: empty; width: parent.width; visible: !root.samples.length; text: WeatherStrings.translate("Hourly forecast unavailable"); color: root.muted; font.pixelSize: Commons.Style.font.body }
   Flickable {
     id: strip
     objectName: "hourly-strip"
@@ -101,7 +102,7 @@ ForecastSurface {
         required property int index
         x: root.center(index) - width/2; width: root.cell; height: strip.height
         Accessible.role: Accessible.StaticText
-        Accessible.name: modelData.time + ", " + (modelData.temperature === null ? "temperature unavailable" : root.displayNumber(modelData.temperature) + " degrees") + (modelData.probability === null ? "" : ", rain or snow chance " + root.displayNumber(modelData.probability) + " percent during " + (WeatherModel.rainInterval(modelData.stamp)?WeatherModel.rainInterval(modelData.stamp).label:modelData.time))
+        Accessible.name: modelData.time + ", " + (modelData.temperature === null ? WeatherStrings.translate("temperature unavailable") : root.displayNumber(modelData.temperature) + WeatherStrings.translate(" degrees")) + (modelData.probability === null ? "" : WeatherStrings.translate(", rain or snow chance ") + root.displayNumber(modelData.probability) + WeatherStrings.translate(" percent during ") + (WeatherModel.rainInterval(modelData.stamp)?WeatherModel.rainInterval(modelData.stamp).label:modelData.time))
         PText { anchors.horizontalCenter: parent.horizontalCenter; y: 0; text: modelData.time; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall }
         WeatherMark { anchors.horizontalCenter: parent.horizontalCenter; y: Commons.Style.space(23); scale: Commons.Style.space(20)/24; transformOrigin: Item.Top; code: modelData.code; night: modelData.night }
         PText { objectName: "hourly-temperature-" + index; anchors.horizontalCenter: parent.horizontalCenter; y: Commons.Style.space(51); text: modelData.temperature === null ? "—" : (root.formats?root.formats.number(modelData.temperature):modelData.temperature) + "°"; font.pixelSize: Commons.Style.font.body; font.bold: true }

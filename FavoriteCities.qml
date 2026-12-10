@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import qs.Commons as Commons
 import qs.Ui as Ui
+import "WeatherStrings.js" as WeatherStrings
 
 Item {
   id: root
@@ -15,7 +16,7 @@ Item {
   implicitHeight: Commons.Style.space(38)
   height: implicitHeight
   Accessible.role: Accessible.Grouping
-  Accessible.name: "Favorite cities"
+  Accessible.name: WeatherStrings.translate("Favorite cities")
 
   function cityKey(city) {
     if (!city || city.latitude == null || city.longitude == null
@@ -71,7 +72,7 @@ Item {
           required property var modelData
           required property int index
           readonly property string key: root.cityKey(modelData)
-          readonly property string name: modelData && typeof modelData.name === "string" ? modelData.name : "City"
+          readonly property string name: modelData && typeof modelData.name === "string" ? modelData.name : WeatherStrings.translate("City")
           readonly property bool primary: root.primaryKey !== "" && key === root.primaryKey
           objectName: "favorite-city-" + index
           text: name
@@ -85,7 +86,7 @@ Item {
           focusable: true
           selected: root.currentKey !== "" && key === root.currentKey
           enabled: !root.busy
-          Accessible.name: "View " + name + (primary ? ", bar and notification city" : "")
+          Accessible.name: WeatherStrings.translate("View ") + name + (primary ? ", bar and notification city" : "")
           tooltipText: name + (modelData && modelData.country ? " · " + modelData.country : "") + (primary ? " · Bar & notifications" : "")
           onClicked: root.citySelected(modelData)
           onActiveFocusChanged: if (activeFocus) root.reveal(index)
