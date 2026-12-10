@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Commons as Commons
-import "WeatherStrings.js" as WeatherStrings
+import "i18n" as L10n
 
 Column {
   id: root
@@ -41,8 +41,8 @@ Column {
     MouseArea { id: clickArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: button.clicked() }
   }
 
-  PText { width: parent.width; text: WeatherStrings.translate("My cities"); font.bold: true; visible: root.cities.length > 0 }
-  PText { width: parent.width; text: WeatherStrings.translate("★ sets the city used by the bar and notifications."); color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap; visible: root.cities.length > 0 }
+  PText { width: parent.width; text: L10n.Strings.t("My cities"); font.bold: true; visible: root.cities.length > 0 }
+  PText { width: parent.width; text: L10n.Strings.t("★ sets the city used by the bar and notifications."); color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap; visible: root.cities.length > 0 }
   Repeater {
     model: root.cities
     delegate: Rectangle {
@@ -60,7 +60,7 @@ Column {
         anchors.left: parent.left; width: Math.max(0, parent.width - Commons.Style.space(144)); height: parent.height
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: WeatherStrings.translate("View ") + cityRow.modelData.name
+        Accessible.name: L10n.Strings.t("View %1").arg(cityRow.modelData.name)
         Accessible.onPressAction: root.selected(cityRow.modelData)
         Keys.onReturnPressed: root.selected(cityRow.modelData)
         Keys.onSpacePressed: root.selected(cityRow.modelData)
@@ -68,16 +68,16 @@ Column {
         Column {
           anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: Commons.Style.space(12); anchors.rightMargin: Commons.Style.space(4); anchors.verticalCenter: parent.verticalCenter; spacing: Commons.Style.space(3)
           PText { width: parent.width; text: (cityRow.selected ? "●  " : "○  ") + cityRow.modelData.name; elide: Text.ElideRight; font.bold: cityRow.selected }
-          PText { width: parent.width; text: (cityRow.selected?WeatherStrings.translate("Viewing · "):"")+(cityRow.primary ? WeatherStrings.translate("Bar & notifications") : (cityRow.modelData.country || "Saved city")); elide: Text.ElideRight; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall }
+          PText { width: parent.width; text: (cityRow.selected?L10n.Strings.t("Viewing · "):"")+(cityRow.primary ? L10n.Strings.t("Bar & notifications") : (cityRow.modelData.country || L10n.Strings.t("Saved city"))); elide: Text.ElideRight; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.selected(cityRow.modelData) }
       }
       Row {
         anchors.right: parent.right; anchors.rightMargin: Commons.Style.space(4); anchors.verticalCenter: parent.verticalCenter; spacing: Commons.Style.space(2)
-        CityButton { label: cityRow.primary ? "★" : "☆"; description: cityRow.primary ? cityRow.modelData.name + WeatherStrings.translate(" is used in the bar and notifications") : WeatherStrings.translate("Use ") + cityRow.modelData.name + WeatherStrings.translate(" in the bar and notifications"); enabled: !cityRow.primary; onClicked: root.primaryRequested(cityRow.key) }
-        CityButton { label: "↑"; description: WeatherStrings.translate("Move up: ") + cityRow.modelData.name; enabled: cityRow.index > 0; onClicked: root.moveRequested(cityRow.key, "up") }
-        CityButton { label: "↓"; description: WeatherStrings.translate("Move down: ") + cityRow.modelData.name; enabled: cityRow.index < root.cities.length - 1; onClicked: root.moveRequested(cityRow.key, "down") }
-        CityButton { label: "×"; description: WeatherStrings.translate("Remove ") + cityRow.modelData.name; enabled: root.cities.length > 1; onClicked: root.removeRequested(cityRow.key) }
+        CityButton { label: cityRow.primary ? "★" : "☆"; description: cityRow.primary ? L10n.Strings.t("%1 is used in the bar and notifications").arg(cityRow.modelData.name) : L10n.Strings.t("Use %1 in the bar and notifications").arg(cityRow.modelData.name); enabled: !cityRow.primary; onClicked: root.primaryRequested(cityRow.key) }
+        CityButton { label: "↑"; description: L10n.Strings.t("Move up: ") + cityRow.modelData.name; enabled: cityRow.index > 0; onClicked: root.moveRequested(cityRow.key, "up") }
+        CityButton { label: "↓"; description: L10n.Strings.t("Move down: ") + cityRow.modelData.name; enabled: cityRow.index < root.cities.length - 1; onClicked: root.moveRequested(cityRow.key, "down") }
+        CityButton { label: "×"; description: L10n.Strings.t("Remove ") + cityRow.modelData.name; enabled: root.cities.length > 1; onClicked: root.removeRequested(cityRow.key) }
       }
     }
   }

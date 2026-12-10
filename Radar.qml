@@ -3,7 +3,7 @@ import QtQuick.Controls
 import Quickshell.Io
 import qs.Commons as Commons
 import qs.Ui as Ui
-import "WeatherStrings.js" as WeatherStrings
+import "i18n" as L10n
 
 Rectangle {
   id: root
@@ -33,7 +33,7 @@ Rectangle {
   readonly property color soft: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.075)
   readonly property string scriptPath: decodeURIComponent(Qt.resolvedUrl("radar.py").toString().replace(/^file:\/\//, ""))
   readonly property string frameTime: frames.length > frameIndex ? dateTime(frames[frameIndex]) : "—"
-  readonly property string clockLabel: frames.length > frameIndex && validLocal(frames[frameIndex].local_time) ? WeatherStrings.translate("City local time · ")+(frames[frameIndex].timezone || radar.timezone || "") : "Desktop local time"
+  readonly property string clockLabel: frames.length > frameIndex && validLocal(frames[frameIndex].local_time) ? L10n.Strings.t("City local time · ")+(frames[frameIndex].timezone || radar.timezone || "") : L10n.Strings.t("Desktop local time")
   implicitHeight: content.implicitHeight + Commons.Style.space(28)
   height: implicitHeight
   radius: Commons.Style.cornerRadius
@@ -49,7 +49,7 @@ Rectangle {
     }
     return !errors && frameImages.count===frames[frameIndex].tiles.length
   }
-  onImageErrorChanged: if(imageError) Qt.callLater(function(){if(root.imageError){root.playing=false;root.message=WeatherStrings.translate("Radar image unavailable. Refresh to try again.")}})
+  onImageErrorChanged: if(imageError) Qt.callLater(function(){if(root.imageError){root.playing=false;root.message="Radar image unavailable. Refresh to try again."}})
   function validLocal(value) { return typeof value === "string" && value.length <= 40 && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && isFinite(Date.parse(value)) }
   function dateTime(frame) {
     if(!frame) return "—"
@@ -159,7 +159,7 @@ Rectangle {
             root.frameIndex = Math.max(0, root.frames.length - 1)
             root.message = parsed.error || parsed.message || ""
           }
-        } catch (e) { root.message = WeatherStrings.translate("Radar data unavailable") }
+        } catch (e) { root.message = "Radar data unavailable" }
       }
     }
   }
@@ -167,7 +167,7 @@ Rectangle {
     id: requestDeadline
     objectName: "radar-request-deadline"
     interval: 50000
-    onTriggered: {worker.timedOut=true;root.pending=null;worker.running=false;root.playing=false;root.message=WeatherStrings.translate("Radar request timed out. Please try again.")}
+    onTriggered: {worker.timedOut=true;root.pending=null;worker.running=false;root.playing=false;root.message="Radar request timed out. Please try again."}
   }
   Timer {
     interval: 600000
@@ -206,13 +206,13 @@ Rectangle {
     spacing: Commons.Style.space(10)
     Row {
       width: parent.width; spacing: Commons.Style.space(8)
-      PText { width: parent.width - Commons.Style.space(104); anchors.verticalCenter: parent.verticalCenter; text: WeatherStrings.translate("Precipitation radar"); font.bold: true; font.pixelSize: Commons.Style.font.body; elide: Text.ElideRight }
-      RadarButton { width: Commons.Style.space(96); label: root.radarEnabled ? WeatherStrings.translate("Disable") : WeatherStrings.translate("Enable"); accessibleLabel: root.radarEnabled ? WeatherStrings.translate("Disable radar") : WeatherStrings.translate("Enable radar"); onClicked: root.configure({enabled: !root.radarEnabled}) }
+      PText { width: parent.width - Commons.Style.space(104); anchors.verticalCenter: parent.verticalCenter; text: L10n.Strings.t("Precipitation radar"); font.bold: true; font.pixelSize: Commons.Style.font.body; elide: Text.ElideRight }
+      RadarButton { width: Commons.Style.space(96); label: root.radarEnabled ? L10n.Strings.t("Disable") : L10n.Strings.t("Enable"); accessibleLabel: root.radarEnabled ? L10n.Strings.t("Disable radar") : L10n.Strings.t("Enable radar"); onClicked: root.configure({enabled: !root.radarEnabled}) }
     }
     PText {
       width: parent.width
       visible: !root.radarEnabled
-      text: WeatherStrings.translate("Enable the map to see recent radar images. RainViewer and OpenStreetMap receive the area around this city. Updates every 10 minutes, only while this map is visible.")
+      text: L10n.Strings.t("Enable the map to see recent radar images. RainViewer and OpenStreetMap receive the area around this city. Updates every 10 minutes, only while this map is visible.")
       wrapMode: Text.WordWrap; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall
     }
     Column {
@@ -291,7 +291,7 @@ Rectangle {
           anchors.centerIn: parent; width: Math.min(parent.width - 24, status.implicitWidth + 24); height: status.implicitHeight + 18; radius: Commons.Style.cornerRadius
           color: Commons.Color.background
           visible: root.busy || !root.imageReady
-          PText { id: status; anchors.centerIn: parent; text: root.busy ? WeatherStrings.translate("Loading radar…") : WeatherStrings.translate("No image available"); font.pixelSize: Commons.Style.font.body }
+          PText { id: status; anchors.centerIn: parent; text: root.busy ? L10n.Strings.t("Loading radar…") : L10n.Strings.t("No image available"); font.pixelSize: Commons.Style.font.body }
         }
         Rectangle {
           anchors.bottom: parent.bottom; anchors.right: parent.right
@@ -299,7 +299,7 @@ Rectangle {
           color: "#eeffffff"
           PText { id: credit; anchors.centerIn: parent; text: "© OpenStreetMap contributors ↗"; color: "#203030"; font.pixelSize: Commons.Style.font.bodySmall }
           TapHandler { onTapped: Qt.openUrlExternally("https://www.openstreetmap.org/copyright") }
-          Accessible.role: Accessible.Link; Accessible.name: WeatherStrings.translate("OpenStreetMap attribution")
+          Accessible.role: Accessible.Link; Accessible.name: L10n.Strings.t("OpenStreetMap attribution")
           activeFocusOnTab: true
           Keys.onReturnPressed: Qt.openUrlExternally("https://www.openstreetmap.org/copyright")
         }
@@ -307,13 +307,13 @@ Rectangle {
       Row {
         visible: !root.projectionUnsupported
         width: parent.width; spacing: Commons.Style.space(6)
-        RadarButton { label: "‹"; accessibleLabel: WeatherStrings.translate("Previous image"); enabled: root.frames.length > 0; onClicked: root.step(-1) }
-        RadarButton { label: root.playing ? "Ⅱ" : "▶"; accessibleLabel: root.playing ? WeatherStrings.translate("Pause radar animation") : WeatherStrings.translate("Play radar animation"); enabled: root.frames.length > 1 && root.imageReady; onClicked: root.playing = !root.playing }
-        RadarButton { label: "›"; accessibleLabel: WeatherStrings.translate("Next image"); enabled: root.frames.length > 0; onClicked: root.step(1) }
+        RadarButton { label: "‹"; accessibleLabel: L10n.Strings.t("Previous image"); enabled: root.frames.length > 0; onClicked: root.step(-1) }
+        RadarButton { label: root.playing ? "Ⅱ" : "▶"; accessibleLabel: root.playing ? L10n.Strings.t("Pause radar animation") : L10n.Strings.t("Play radar animation"); enabled: root.frames.length > 1 && root.imageReady; onClicked: root.playing = !root.playing }
+        RadarButton { label: "›"; accessibleLabel: L10n.Strings.t("Next image"); enabled: root.frames.length > 0; onClicked: root.step(1) }
         PText { width: Math.max(0, parent.width - Commons.Style.space(264)); text: root.frameTime; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Commons.Style.font.bodySmall; elide: Text.ElideRight }
-        RadarButton { label: "−"; accessibleLabel: WeatherStrings.translate("Zoom out"); enabled: root.zoom > 3; onClicked: root.configure({zoom: root.zoom - 1}) }
-        RadarButton { label: "+"; accessibleLabel: WeatherStrings.translate("Zoom in"); enabled: root.zoom < 7; onClicked: root.configure({zoom: root.zoom + 1}) }
-        RadarButton { label: "↻"; accessibleLabel: WeatherStrings.translate("Refresh radar"); enabled: !root.busy; onClicked: root.refresh() }
+        RadarButton { label: "−"; accessibleLabel: L10n.Strings.t("Zoom out"); enabled: root.zoom > 3; onClicked: root.configure({zoom: root.zoom - 1}) }
+        RadarButton { label: "+"; accessibleLabel: L10n.Strings.t("Zoom in"); enabled: root.zoom < 7; onClicked: root.configure({zoom: root.zoom + 1}) }
+        RadarButton { label: "↻"; accessibleLabel: L10n.Strings.t("Refresh radar"); enabled: !root.busy; onClicked: root.refresh() }
       }
       Slider {
         id: timeline
@@ -322,7 +322,7 @@ Rectangle {
         implicitHeight: Commons.Style.space(28)
         from: 0; to: Math.max(1, root.frames.length - 1); stepSize: 1
         value: root.frameIndex; enabled: root.frames.length > 1
-        Accessible.name: WeatherStrings.translate("Radar timeline")
+        Accessible.name: L10n.Strings.t("Radar timeline")
         onMoved: { root.playing = false; root.frameIndex = Math.round(value) }
         background: Rectangle {
           x: timeline.leftPadding
@@ -355,17 +355,17 @@ Rectangle {
       PText { width: parent.width; visible: !root.projectionUnsupported && root.frames.length>0; text: root.clockLabel; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
       PText {
         objectName: "radar-coverage-status"; width: parent.width
-        text: root.projectionUnsupported?WeatherStrings.translate("This map projection cannot show the selected location. Forecast weather is still available."):root.coverageState==="uncovered"?WeatherStrings.translate("No radar coverage at this location. Shaded areas have no radar observations."):root.coverageState==="covered"?WeatherStrings.translate("Radar covers this location. Shaded areas are outside coverage."):WeatherStrings.translate("Radar coverage is unverified here. A transparent image does not mean dry weather.")
+        text: root.projectionUnsupported?L10n.Strings.t("This map projection cannot show the selected location. Forecast weather is still available."):root.coverageState==="uncovered"?L10n.Strings.t("No radar coverage at this location. Shaded areas have no radar observations."):root.coverageState==="covered"?L10n.Strings.t("Radar covers this location. Shaded areas are outside coverage."):L10n.Strings.t("Radar coverage is unverified here. A transparent image does not mean dry weather.")
         color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap
       }
-      RadarButton { objectName: "radar-forecast-cta"; width: parent.width; visible: root.projectionUnsupported || root.coverageState!=="covered"; label: root.projectionUnsupported?WeatherStrings.translate("See weather forecast"):WeatherStrings.translate("See forecast map"); onClicked: root.forecastRequested() }
-      PText { width: parent.width; visible: root.message !== ""; text: root.message; color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall }
-      PText { width: parent.width; visible: root.radar.stale === true; text: WeatherStrings.translate("Offline or outdated data · cached images"); color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall }
-      PText { width: parent.width; text: WeatherStrings.translate("Observed images · past 2 hours"); color: root.muted; font.pixelSize: Commons.Style.font.bodySmall }
+      RadarButton { objectName: "radar-forecast-cta"; width: parent.width; visible: root.projectionUnsupported || root.coverageState!=="covered"; label: root.projectionUnsupported?L10n.Strings.t("See weather forecast"):L10n.Strings.t("See forecast map"); onClicked: root.forecastRequested() }
+      PText { width: parent.width; visible: root.message !== ""; text: L10n.Strings.t(root.message); color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall }
+      PText { width: parent.width; visible: root.radar.stale === true; text: L10n.Strings.t("Offline or outdated data · cached images"); color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall }
+      PText { width: parent.width; text: L10n.Strings.t("Observed images · past 2 hours"); color: root.muted; font.pixelSize: Commons.Style.font.bodySmall }
       RadarButton {
         objectName: "radar-details-toggle"
         width: parent.width
-        label: root.detailsExpanded ? WeatherStrings.translate("Hide details") : WeatherStrings.translate("About this radar")
+        label: root.detailsExpanded ? L10n.Strings.t("Hide details") : L10n.Strings.t("About this radar")
         Accessible.expandable: true
         Accessible.expanded: root.detailsExpanded
         onClicked: root.detailsExpanded = !root.detailsExpanded
@@ -373,13 +373,13 @@ Rectangle {
       PText {
         width: parent.width
         visible: root.detailsExpanded
-        text: WeatherStrings.translate("Blue, yellow, then red indicate increasing intensity. Coverage varies; a transparent area does not guarantee no precipitation. Images update every 10 minutes, only while this map is visible.")
+        text: L10n.Strings.t("Blue, yellow, then red indicate increasing intensity. Coverage varies; a transparent area does not guarantee no precipitation. Images update every 10 minutes, only while this map is visible.")
         wrapMode: Text.WordWrap; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall
       }
       PText {
-        width: parent.width; text: WeatherStrings.translate("Radar: RainViewer ↗ · past images · zoom ") + root.zoom + "/7"; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall
+        width: parent.width; text: L10n.Strings.t("Radar: RainViewer ↗ · past images · zoom ") + root.zoom + "/7"; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall
         TapHandler { onTapped: Qt.openUrlExternally("https://www.rainviewer.com/") }
-        activeFocusOnTab: true; Accessible.role: Accessible.Link; Accessible.name: WeatherStrings.translate("RainViewer radar data")
+        activeFocusOnTab: true; Accessible.role: Accessible.Link; Accessible.name: L10n.Strings.t("RainViewer radar data")
         Keys.onReturnPressed: Qt.openUrlExternally("https://www.rainviewer.com/")
         Rectangle { anchors.fill: parent; color: "transparent"; border.width: parent.activeFocus ? 1 : 0; border.color: Commons.Color.accent }
       }

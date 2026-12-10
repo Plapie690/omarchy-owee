@@ -42,6 +42,7 @@ def main():
         (base / "shell.qml").write_text((HERE / "tst_search.qml").read_text().replace("@@OUTPUT@@", json.dumps(str(HERE))))
         env = os.environ.copy()
         env.update(QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software", XDG_STATE_HOME=str(base / "state"), XDG_CACHE_HOME=str(base / "cache"))
+        env["OMARCHY_LANGUAGE_FILE"] = str(base / "language")
         result = subprocess.run(["timeout", "25s", "quickshell", "--no-color", "-p", str(base)], env=env,
                                 text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
         (HERE / "test.log").write_text(result.stdout)

@@ -43,10 +43,11 @@ function airCategory(value) {
     return "Extremely poor";
 }
 
-function windOrigin(value) {
-    if (typeof value !== "number" || !isFinite(value)) return "Direction unavailable";
+function windOrigin(value, translate) {
+    var t = translate || function(source) { return source; };
+    if (typeof value !== "number" || !isFinite(value)) return t("Direction unavailable");
     var bearings = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-    return "From " + bearings[Math.round(((value%360)+360)%360/45)%8] + " · " + Math.round(value) + "°";
+    return t("From %1 · %2°").arg(bearings[Math.round(((value%360)+360)%360/45)%8]).arg(Math.round(value));
 }
 
 function explanation(kind) {

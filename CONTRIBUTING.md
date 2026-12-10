@@ -23,6 +23,14 @@ retain dedicated storage. Existing preferences are preserved during migration.
 
 ## Development and validation
 
+The interface uses the native Omarchy language setting. The flat JSON catalogs
+in `i18n/` use English source text as keys so messages from the weather model
+and workers can use the same lookup. A missing entry falls back to English.
+Keep placeholders such as `%1` and `%2` in translations. The original Russian
+localization was contributed by Aleksandr Makunin in [PR #2](https://github.com/Plapie690/omarchy-owee/pull/2).
+The catalogs can be edited directly in the JSON files. Keep English fallback
+for entries that have no reliable translation yet.
+
 The Python runtime uses the standard library. Development checks additionally use
 pinned Ruff, mypy and coverage tools. Native UI QA needs QtTest and Pillow.
 Keep the virtual environment outside the plugin checkout: the native validator

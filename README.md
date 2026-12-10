@@ -90,10 +90,16 @@ They demonstrate the layout and interactions, rather than a live forecast.
   <img src="assets/screenshots/settings.png" width="360" alt="Settings for automatic refresh, system or manual temperature units, date and number formats, cards and optional notifications">
 </p>
 
-The interface follows the Omarchy display language for Russian and falls back to English. Select **System** to follow your desktop's
-measurement system or date and number formats. Manual Celsius/Fahrenheit choices
-remain available. Notifications are opt-in and support thresholds, quiet hours
-and a daily summary.
+To change the interface language, open **Omarchy → Setup → Region → Language**.
+OWEE includes English, Arabic, Bengali, Chinese (Simplified and Traditional),
+French, German, Hindi, Indonesian, Italian, Japanese, Korean, Persian,
+Portuguese, Russian, Spanish, Swahili, Turkish, Urdu and Vietnamese.
+Untranslated messages fall back to English.
+
+Select **System** to follow your desktop's measurement system or date and number
+formats. Manual Celsius/Fahrenheit choices remain available. Notifications are
+opt-in and support thresholds, quiet hours and a daily summary. Desktop
+notification messages are currently in English.
 
 </details>
 

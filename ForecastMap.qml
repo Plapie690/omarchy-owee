@@ -3,7 +3,7 @@ import QtQuick.Controls
 import Quickshell.Io
 import qs.Commons as Commons
 import qs.Ui as Ui
-import "WeatherStrings.js" as WeatherStrings
+import "i18n" as L10n
 
 Rectangle {
   id: root
@@ -38,12 +38,12 @@ Rectangle {
   readonly property string cityKey: city && city.latitude != null && city.longitude != null && isFinite(city.latitude) && isFinite(city.longitude) ? Number(city.latitude).toFixed(5) + "," + Number(city.longitude).toFixed(5) : ""
   readonly property string frameTime: currentFrame ? dateTime(currentFrame.time) : "—"
   readonly property var layerOptions: Array.isArray(forecast.layers) && forecast.layers.length ? forecast.layers : [
-    {id: "precipitation", title: WeatherStrings.translate("Precipitation")}, {id: "temperature", title: WeatherStrings.translate("Temperature")}, {id: "clouds", title: WeatherStrings.translate("Clouds")}
+    {id: "precipitation", title: L10n.Strings.t("Precipitation")}, {id: "temperature", title: L10n.Strings.t("Temperature")}, {id: "clouds", title: L10n.Strings.t("Clouds")}
   ]
   readonly property var legend: forecast.legend || ({})
   readonly property bool projectionUnsupported: forecast.status==="unsupported" && forecast.reason==="projection_limit"
-  readonly property string frameClockLabel: currentFrame && validLocal(currentFrame.local_time)?"city local time · "+(currentFrame.timezone || forecast.timezone || ""):"desktop local time"
-  readonly property string runClockLabel: validLocal(forecast.run_local_time)?"city local time · "+(forecast.timezone || ""):"desktop local time"
+  readonly property string frameClockLabel: currentFrame && validLocal(currentFrame.local_time)?L10n.Strings.t("city local time · ")+(currentFrame.timezone || forecast.timezone || ""):L10n.Strings.t("desktop local time")
+  readonly property string runClockLabel: validLocal(forecast.run_local_time)?L10n.Strings.t("city local time · ")+(forecast.timezone || ""):L10n.Strings.t("desktop local time")
   readonly property color muted: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.72)
   readonly property color soft: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.075)
   readonly property color selectedColor: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.2)
@@ -65,7 +65,7 @@ Rectangle {
     }
     return !errors
   }
-  onImageErrorChanged: if(imageError) Qt.callLater(function(){if(root.imageError){root.playing=false;root.message=WeatherStrings.translate("Forecast image unavailable. Refresh to try again.")}})
+  onImageErrorChanged: if(imageError) Qt.callLater(function(){if(root.imageError){root.playing=false;root.message="Forecast image unavailable. Refresh to try again."}})
   function dateTime(stamp) {
     if (typeof stamp !== "number" || !isFinite(stamp) || stamp <= 0) return "—"
     var local=""
@@ -180,7 +180,7 @@ Rectangle {
     if (previous > 0 && previous <= clockEpoch) {
       playing = false
       queuedFrame = 0
-      message = frames.length ? WeatherStrings.translate("This forecast time has passed. Choose a later time or refresh the map.") : WeatherStrings.translate("Cached forecast times have passed. Refresh the map.")
+      message = frames.length ? "This forecast time has passed. Choose a later time or refresh the map." : L10n.Strings.t("Cached forecast times have passed. Refresh the map.")
     }
   }
   onCityKeyChanged: {
@@ -217,7 +217,7 @@ Rectangle {
     property bool receivedOutput: false
     onExited: {
       if (!timedOut && !receivedOutput && root.active && root.forecastEnabled && requestDataRevision === root.dataRevision && root.queuedFrame === 0 && !root.loadRequested && root.queuedSettings === null && (action === "load" || action === "frame")) {
-        root.message = WeatherStrings.translate("Loading interrupted or forecast unavailable. Please try again.")
+        root.message = "Loading interrupted or forecast unavailable. Please try again."
         root.playing = false
       }
       Qt.callLater(root.schedule)
@@ -230,10 +230,10 @@ Rectangle {
         worker.receivedOutput = true
         try {
           var parsed = JSON.parse(text)
-          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error(WeatherStrings.translate("Invalid forecast result"))
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error(L10n.Strings.t("Invalid forecast result"))
           if (worker.action === "settings" || worker.action === "configure") {
             if (worker.requestSettingsRevision !== root.settingsRevision || root.queuedSettings !== null) return
-            if (!parsed.settings) { root.message = parsed.error || WeatherStrings.translate("Map settings unavailable"); return }
+            if (!parsed.settings) { root.message = parsed.error || "Map settings unavailable"; return }
             root.forecastEnabled = parsed.settings.enabled === true
             root.zoom = Math.max(3, Math.min(7, parsed.settings.zoom || 6))
             root.selectedLayer = ["precipitation", "temperature", "clouds"].indexOf(parsed.settings.layer) >= 0 ? parsed.settings.layer : "precipitation"
@@ -245,7 +245,7 @@ Rectangle {
             root.applyResult(parsed)
           }
         } catch (e) {
-          root.message = WeatherStrings.translate("Map data unavailable")
+          root.message = "Map data unavailable"
           root.playing = false
         }
       }
@@ -255,7 +255,7 @@ Rectangle {
     id: requestDeadline
     objectName: "forecast-request-deadline"
     interval: 50000
-    onTriggered: {worker.timedOut=true;root.queuedFrame=0;root.loadRequested=false;worker.running=false;root.playing=false;root.message=WeatherStrings.translate("Forecast map request timed out. Please try again.")}
+    onTriggered: {worker.timedOut=true;root.queuedFrame=0;root.loadRequested=false;worker.running=false;root.playing=false;root.message="Forecast map request timed out. Please try again."}
   }
   // One visible image at a time; no forecast sequence is downloaded in advance.
   Timer {
@@ -289,15 +289,15 @@ Rectangle {
     spacing: Commons.Style.space(10)
     Row {
       width: parent.width; spacing: Commons.Style.space(8)
-      PText { width: parent.width - Commons.Style.space(104); anchors.verticalCenter: parent.verticalCenter; text: WeatherStrings.translate("Forecast map"); font.bold: true; font.pixelSize: Commons.Style.font.body; elide: Text.ElideRight }
-      MapButton { objectName: "forecast-enable"; width: Commons.Style.space(96); label: root.forecastEnabled ? WeatherStrings.translate("Disable") : WeatherStrings.translate("Enable"); accessibleLabel: root.forecastEnabled ? WeatherStrings.translate("Disable forecast map") : WeatherStrings.translate("Enable forecast map"); onClicked: root.configure({enabled: !root.forecastEnabled}) }
+      PText { width: parent.width - Commons.Style.space(104); anchors.verticalCenter: parent.verticalCenter; text: L10n.Strings.t("Forecast map"); font.bold: true; font.pixelSize: Commons.Style.font.body; elide: Text.ElideRight }
+      MapButton { objectName: "forecast-enable"; width: Commons.Style.space(96); label: root.forecastEnabled ? L10n.Strings.t("Disable") : L10n.Strings.t("Enable"); accessibleLabel: root.forecastEnabled ? L10n.Strings.t("Disable forecast map") : L10n.Strings.t("Enable forecast map"); onClicked: root.configure({enabled: !root.forecastEnabled}) }
     }
     PText {
       width: parent.width; visible: !root.forecastEnabled
-      text: WeatherStrings.translate("Global GDPS model forecasts on a 15 km grid. ECCC GeoMet and OpenStreetMap receive the area around this city. Only the selected time is downloaded, while this map is visible.")
+      text: L10n.Strings.t("Global GDPS model forecasts on a 15 km grid. ECCC GeoMet and OpenStreetMap receive the area around this city. Only the selected time is downloaded, while this map is visible.")
       wrapMode: Text.WordWrap; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall
     }
-    PText { width: parent.width; visible: !root.forecastEnabled && root.message !== ""; text: WeatherStrings.translate(root.message); color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall }
+    PText { width: parent.width; visible: !root.forecastEnabled && root.message !== ""; text: L10n.Strings.t(root.message); color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall }
     Column {
       width: parent.width; spacing: Commons.Style.space(9); visible: root.forecastEnabled
       Row {
@@ -309,14 +309,14 @@ Rectangle {
             required property var modelData
             objectName: "forecast-layer-" + modelData.id
             width: (content.width - Commons.Style.space(12)) / 3
-            label: modelData.id === "precipitation" ? WeatherStrings.translate("Precipitation") : modelData.id === "temperature" ? WeatherStrings.translate("Temperature") : WeatherStrings.translate("Clouds")
+            label: modelData.id === "precipitation" ? L10n.Strings.t("Precipitation") : modelData.id === "temperature" ? L10n.Strings.t("Temperature") : L10n.Strings.t("Clouds")
             accessibleLabel: modelData.title
             selected: root.selectedLayer === modelData.id
             onClicked: if (root.selectedLayer !== modelData.id) root.configure({layer: modelData.id})
           }
         }
       }
-      PText { width: parent.width; text: WeatherStrings.translate(root.forecast.title || "GDPS model forecast"); font.bold: true; font.pixelSize: Commons.Style.font.body; wrapMode: Text.WordWrap }
+      PText { width: parent.width; text: L10n.Strings.t(root.forecast.title || "GDPS model forecast"); font.bold: true; font.pixelSize: Commons.Style.font.body; wrapMode: Text.WordWrap }
       Item {
         id: viewport
         visible: !root.projectionUnsupported
@@ -324,7 +324,7 @@ Rectangle {
         width: parent.width; height: width * 240 / 432; clip: true
         activeFocusOnTab: true
         Accessible.role: Accessible.Graphic
-        Accessible.name: WeatherStrings.translate("Forecast map, ") + root.frameTime + ", " + WeatherStrings.translate(root.forecast.title || root.selectedLayer)
+        Accessible.name: L10n.Strings.t("Forecast map, ") + root.frameTime + ", " + L10n.Strings.t(root.forecast.title || root.selectedLayer)
         Keys.onPressed: function(event) {
           var key = Commons.Util.readingKey(event)
           if (key === Qt.Key_Left) { root.step(-1); event.accepted = true }
@@ -361,27 +361,27 @@ Rectangle {
         Rectangle {
           anchors.centerIn: parent; width: Math.min(parent.width - 24, status.implicitWidth + 24); height: status.implicitHeight + 18; radius: Commons.Style.cornerRadius
           color: Commons.Color.background; visible: !root.imageReady
-          PText { id: status; anchors.centerIn: parent; text: root.busy ? WeatherStrings.translate("Loading this forecast time…") : WeatherStrings.translate("No image available"); font.pixelSize: Commons.Style.font.bodySmall }
+          PText { id: status; anchors.centerIn: parent; text: root.busy ? L10n.Strings.t("Loading this forecast time…") : L10n.Strings.t("No image available"); font.pixelSize: Commons.Style.font.bodySmall }
         }
         Rectangle {
           anchors.bottom: parent.bottom; anchors.right: parent.right; width: credit.implicitWidth + 12; height: 23; color: "#eeffffff"
           PText { id: credit; anchors.centerIn: parent; text: "© OpenStreetMap contributors ↗"; color: "#203030"; font.pixelSize: Commons.Style.font.bodySmall }
           TapHandler { onTapped: Qt.openUrlExternally("https://www.openstreetmap.org/copyright") }
-          activeFocusOnTab: true; Accessible.role: Accessible.Link; Accessible.name: WeatherStrings.translate("OpenStreetMap attribution")
+          activeFocusOnTab: true; Accessible.role: Accessible.Link; Accessible.name: L10n.Strings.t("OpenStreetMap attribution")
           Keys.onReturnPressed: Qt.openUrlExternally("https://www.openstreetmap.org/copyright")
         }
       }
-      PText { width: parent.width; visible: !root.projectionUnsupported; text: WeatherStrings.translate("Valid at: ") + root.frameTime + " · "+root.frameClockLabel; font.bold: true; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
+      PText { width: parent.width; visible: !root.projectionUnsupported; text: L10n.Strings.t("Valid at: ") + root.frameTime + " · "+root.frameClockLabel; font.bold: true; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
       Row {
         visible: !root.projectionUnsupported
         width: parent.width; spacing: Commons.Style.space(6)
-        MapButton { objectName: "forecast-previous"; label: "‹"; accessibleLabel: WeatherStrings.translate("Previous forecast time"); enabled: root.frames.length > 1; onClicked: root.step(-1) }
-        MapButton { objectName: "forecast-play"; label: root.playing ? "Ⅱ" : "▶"; accessibleLabel: root.playing ? WeatherStrings.translate("Pause forecast playback") : WeatherStrings.translate("Play forecasts, one time step every three seconds"); enabled: root.frames.length > 1 && root.imageReady && root.animationAllowed; onClicked: root.togglePlayback() }
-        MapButton { objectName: "forecast-next"; label: "›"; accessibleLabel: WeatherStrings.translate("Next forecast time"); enabled: root.frames.length > 1; onClicked: root.step(1) }
-        PText { width: Math.max(0, parent.width - Commons.Style.space(264)); text: root.playing ? WeatherStrings.translate("Playing") : WeatherStrings.translate("Step by step"); color: root.muted; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Commons.Style.font.bodySmall; elide: Text.ElideRight }
-        MapButton { objectName: "forecast-zoom-out"; label: "−"; accessibleLabel: WeatherStrings.translate("Zoom out forecast map"); enabled: root.zoom > 3; onClicked: root.configure({zoom: root.zoom - 1}) }
-        MapButton { objectName: "forecast-zoom-in"; label: "+"; accessibleLabel: WeatherStrings.translate("Zoom in forecast map"); enabled: root.zoom < 7; onClicked: root.configure({zoom: root.zoom + 1}) }
-        MapButton { objectName: "forecast-refresh"; label: "↻"; accessibleLabel: WeatherStrings.translate("Refresh forecast map"); enabled: !root.busy; onClicked: root.refresh() }
+        MapButton { objectName: "forecast-previous"; label: "‹"; accessibleLabel: L10n.Strings.t("Previous forecast time"); enabled: root.frames.length > 1; onClicked: root.step(-1) }
+        MapButton { objectName: "forecast-play"; label: root.playing ? "Ⅱ" : "▶"; accessibleLabel: root.playing ? L10n.Strings.t("Pause forecast playback") : L10n.Strings.t("Play forecasts, one time step every three seconds"); enabled: root.frames.length > 1 && root.imageReady && root.animationAllowed; onClicked: root.togglePlayback() }
+        MapButton { objectName: "forecast-next"; label: "›"; accessibleLabel: L10n.Strings.t("Next forecast time"); enabled: root.frames.length > 1; onClicked: root.step(1) }
+        PText { width: Math.max(0, parent.width - Commons.Style.space(264)); text: root.playing ? L10n.Strings.t("Playing") : L10n.Strings.t("Step by step"); color: root.muted; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Commons.Style.font.bodySmall; elide: Text.ElideRight }
+        MapButton { objectName: "forecast-zoom-out"; label: "−"; accessibleLabel: L10n.Strings.t("Zoom out forecast map"); enabled: root.zoom > 3; onClicked: root.configure({zoom: root.zoom - 1}) }
+        MapButton { objectName: "forecast-zoom-in"; label: "+"; accessibleLabel: L10n.Strings.t("Zoom in forecast map"); enabled: root.zoom < 7; onClicked: root.configure({zoom: root.zoom + 1}) }
+        MapButton { objectName: "forecast-refresh"; label: "↻"; accessibleLabel: L10n.Strings.t("Refresh forecast map"); enabled: !root.busy; onClicked: root.refresh() }
       }
       Slider {
         visible: !root.projectionUnsupported
@@ -390,7 +390,7 @@ Rectangle {
         implicitHeight: Commons.Style.space(28)
         width: parent.width; from: 0; to: Math.max(1, root.frames.length - 1); stepSize: 1
         value: root.frameIndex; enabled: root.frames.length > 1
-        Accessible.name: WeatherStrings.translate("Forecast map time")
+        Accessible.name: L10n.Strings.t("Forecast map time")
         onMoved: root.selectFrame(Math.round(value), !pressed, false)
         onPressedChanged: if (!pressed) root.selectFrame(Math.round(value), true, false)
         background: Rectangle {
@@ -421,12 +421,12 @@ Rectangle {
         PText { width: parent.width / 2 - Commons.Style.space(4); text: root.frames.length ? root.dateTime(root.frames[0].time) : "—"; font.pixelSize: Commons.Style.font.bodySmall; color: root.muted }
         PText { width: parent.width / 2 - Commons.Style.space(4); horizontalAlignment: Text.AlignRight; text: root.frames.length ? root.dateTime(root.frames[root.frames.length - 1].time) : "—"; font.pixelSize: Commons.Style.font.bodySmall; color: root.muted }
       }
-      PText { width: parent.width; text: WeatherStrings.translate(root.legend.caption || "") || (root.forecast.unit ? WeatherStrings.translate("Unit: ") + root.forecast.unit : ""); visible: text !== ""; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
+      PText { width: parent.width; text: L10n.Strings.t(root.legend.caption || "") || (root.forecast.unit ? L10n.Strings.t("Unit: ") + root.forecast.unit : ""); visible: text !== ""; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
       MapButton {
         objectName: "forecast-legend-toggle"
         width: parent.width
         visible: root.localSource(root.legend.source) !== ""
-        label: root.legendExpanded ? WeatherStrings.translate("Hide legend ⌃") : WeatherStrings.translate("Show legend ⌄")
+        label: root.legendExpanded ? L10n.Strings.t("Hide legend ⌃") : L10n.Strings.t("Show legend ⌄")
         accessibleLabel: label
         onClicked: root.legendExpanded = !root.legendExpanded
       }
@@ -444,15 +444,15 @@ Rectangle {
           }
         }
       }
-      PText { width: parent.width; visible: root.message !== ""; text: WeatherStrings.translate(root.message); color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall }
-      PText { width: parent.width; visible: root.forecast.stale === true; text: WeatherStrings.translate("Offline or older model · cached forecasts, dates shown above"); color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall }
-      PText { width: parent.width; visible: !root.animationAllowed; text: WeatherStrings.translate("Animations disabled in Omarchy · arrows and timeline remain available."); color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall }
-      PText { width: parent.width; visible: !!root.forecast.run_time; text: WeatherStrings.translate("Model run: ") + root.dateTime(root.forecast.run_time) + " · "+root.runClockLabel; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
-      PText { width: parent.width; visible: root.projectionUnsupported; text: WeatherStrings.translate("The selected location is outside this map projection. Its coordinates have not moved; use the Weather view for numeric forecasts."); color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
+      PText { width: parent.width; visible: root.message !== ""; text: L10n.Strings.t(root.message); color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall }
+      PText { width: parent.width; visible: root.forecast.stale === true; text: L10n.Strings.t("Offline or older model · cached forecasts, dates shown above"); color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall }
+      PText { width: parent.width; visible: !root.animationAllowed; text: L10n.Strings.t("Animations disabled in Omarchy · arrows and timeline remain available."); color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall }
+      PText { width: parent.width; visible: !!root.forecast.run_time; text: L10n.Strings.t("Model run: ") + root.dateTime(root.forecast.run_time) + " · "+root.runClockLabel; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
+      PText { width: parent.width; visible: root.projectionUnsupported; text: L10n.Strings.t("The selected location is outside this map projection. Its coordinates have not moved; use the Weather view for numeric forecasts."); color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
       MapButton {
         objectName: "forecast-details-toggle"
         width: parent.width
-        label: root.detailsExpanded ? WeatherStrings.translate("Hide details") : WeatherStrings.translate("About this forecast")
+        label: root.detailsExpanded ? L10n.Strings.t("Hide details") : L10n.Strings.t("About this forecast")
         Accessible.expandable: true
         Accessible.expanded: root.detailsExpanded
         onClicked: root.detailsExpanded = !root.detailsExpanded
@@ -460,19 +460,19 @@ Rectangle {
       PText {
         width: parent.width
         visible: root.detailsExpanded
-        text: WeatherStrings.translate("Model forecast · ") + (root.forecast.model || "GDPS") + WeatherStrings.translate(" · grid spacing ") + (root.forecast.resolution || "15 km") + WeatherStrings.translate(". Model results may differ from local conditions. Each forecast time is downloaded on demand, with no timeline prefetching.")
+        text: L10n.Strings.t("Model forecast · ") + (root.forecast.model || "GDPS") + L10n.Strings.t(" · grid spacing ") + (root.forecast.resolution || "15 km") + L10n.Strings.t(". Model results may differ from local conditions. Each forecast time is downloaded on demand, with no timeline prefetching.")
         color: root.muted; wrapMode: Text.WordWrap; font.pixelSize: Commons.Style.font.bodySmall
       }
-      PText { width: parent.width; text: WeatherStrings.translate("Data source: Environment and Climate Change Canada"); color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
+      PText { width: parent.width; text: L10n.Strings.t("Data source: Environment and Climate Change Canada"); color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap }
       PText {
         width: parent.width; text: "GDPS / GeoMet ↗ · zoom " + root.zoom + "/7"; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall
         TapHandler { onTapped: Qt.openUrlExternally("https://eccc-msc.github.io/open-data/msc-data/nwp_gdps/readme_gdps-geomet_en/") }
-        activeFocusOnTab: true; Accessible.role: Accessible.Link; Accessible.name: WeatherStrings.translate("GDPS forecast source: Environment and Climate Change Canada")
+        activeFocusOnTab: true; Accessible.role: Accessible.Link; Accessible.name: L10n.Strings.t("GDPS forecast source: Environment and Climate Change Canada")
         Keys.onReturnPressed: Qt.openUrlExternally("https://eccc-msc.github.io/open-data/msc-data/nwp_gdps/readme_gdps-geomet_en/")
         Rectangle { anchors.fill: parent; color: "transparent"; border.width: parent.activeFocus ? 1 : 0; border.color: Commons.Color.accent }
       }
       PText {
-        width: parent.width; text: WeatherStrings.translate("Environment Canada Open Data Licence ↗"); color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap
+        width: parent.width; text: L10n.Strings.t("Environment Canada Open Data Licence ↗"); color: root.muted; font.pixelSize: Commons.Style.font.bodySmall; wrapMode: Text.WordWrap
         TapHandler { onTapped: Qt.openUrlExternally("https://eccc-msc.github.io/open-data/licence/readme_en/") }
         activeFocusOnTab: true; Accessible.role: Accessible.Link; Accessible.name: text
         Keys.onReturnPressed: Qt.openUrlExternally("https://eccc-msc.github.io/open-data/licence/readme_en/")

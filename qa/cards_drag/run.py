@@ -17,7 +17,8 @@ def main():
         modules = Path(temporary)
         commons = modules / "qs/Commons"
         commons.mkdir(parents=True)
-        (commons / "qmldir").write_text("module qs.Commons\nsingleton Color 1.0 Color.qml\nsingleton Style 1.0 Style.qml\nsingleton Util 1.0 Util.qml\n")
+        (commons / "qmldir").write_text("module qs.Commons\nsingleton Color 1.0 Color.qml\nsingleton Style 1.0 Style.qml\nsingleton Util 1.0 Util.qml\nTranslations 1.0 Translations.qml\n")
+        (commons / "Translations.qml").write_text('import QtQuick\nQtObject { property var directory; function t(source) { return source } }\n')
         (commons / "Color.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property color foreground:"#d9dfeb"; property color background:"#151923"; property color accent:"#91b3fa" }\n')
         (commons / "Style.qml").write_text('''pragma Singleton
 import QtQuick
