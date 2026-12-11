@@ -205,9 +205,11 @@ def prepare(base, fake_io=False):
     (plugin / "map.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#e7eee9"/><path d="M0 180L256 80M60 0L180 256" stroke="white" stroke-width="12"/></svg>')
     (plugin / "overlay.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="432" height="240"><ellipse cx="220" cy="100" rx="90" ry="140" fill="#349be0" opacity=".5"/><ellipse cx="210" cy="110" rx="35" ry="85" fill="#6334d9" opacity=".4"/></svg>')
     (plugin / "legend.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="110" height="405"><rect width="110" height="405" fill="white"/><rect x="12" y="20" width="25" height="360" fill="#349be0"/><text x="48" y="28" font-size="14">100</text><text x="48" y="385" font-size="14">0</text></svg>')
+    shutil.copytree(source / "i18n", plugin / "i18n")
     commons = base / "imports/qs/Commons"
     commons.mkdir(parents=True)
-    (commons / "qmldir").write_text("module qs.Commons\nsingleton Color 1.0 Color.qml\nsingleton Style 1.0 Style.qml\nsingleton Util 1.0 Util.qml\nsingleton I18n 1.0 I18n.qml\n")
+    (commons / "qmldir").write_text("module qs.Commons\nsingleton Color 1.0 Color.qml\nsingleton Style 1.0 Style.qml\nsingleton Util 1.0 Util.qml\nsingleton I18n 1.0 I18n.qml\nTranslations 1.0 Translations.qml\n")
+    (commons / "Translations.qml").write_text('import QtQuick\nQtObject { property var directory; function t(source) { return source } }\n')
     (commons / "Color.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property color foreground:"#dce1f0"; property color background:"#191c27"; property color accent:"#8cabf5" }\n')
     (commons / "Style.qml").write_text('''pragma Singleton
 import QtQuick

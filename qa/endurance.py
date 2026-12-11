@@ -39,14 +39,16 @@ def utc_now():
 
 
 def source_digest(root):
-    """Hash runtime, test and release code; exclude generated evidence."""
+    """Hash runtime assets, test and release code; exclude generated evidence."""
     digest = hashlib.sha256()
     files = []
     for path in sorted(Path(root).rglob("*")):
         relative = path.relative_to(root)
         if any(part in EXCLUDED_PARTS for part in relative.parts) or not path.is_file():
             continue
-        if path.suffix not in CODE_SUFFIXES and relative.as_posix() not in ("manifest.json", "requirements-dev.txt"):
+        catalog = relative.parent == Path("i18n") and (path.suffix == ".json" or path.name == "qmldir")
+        if (path.suffix not in CODE_SUFFIXES and not catalog
+                and relative.as_posix() not in ("manifest.json", "requirements-dev.txt")):
             continue
         content = path.read_bytes()
         digest.update(relative.as_posix().encode() + b"\0" + content + b"\0")

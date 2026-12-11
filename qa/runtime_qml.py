@@ -9,6 +9,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -53,14 +54,33 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plugin", nargs="?", type=Path, default=ROOT)
     parser.add_argument("--log", type=Path, default=ROOT / "qa/runtime-qml.log")
+    parser.add_argument("--language", default="en", help="Omarchy display language under test")
+    parser.add_argument("--switch-to", help="Also test changing to this language while the panel is loaded")
     parser.add_argument("--expected-version", default=json.loads((ROOT / "manifest.json").read_text())["version"], help="Manifest version under test")
     args = parser.parse_args()
+    for code in (args.language, args.switch_to or args.language):
+        if not re.fullmatch(r"[a-z]{2,3}(?:-[A-Z]{2})?", code):
+            parser.error("language must be an Omarchy locale code")
     version = json.loads((args.plugin / "manifest.json").read_text())["version"]
     if version != args.expected_version:
         raise SystemExit(f"Unexpected plugin version: {version}, expected {args.expected_version}")
     shell = Path(os.environ.get("OMARCHY_PATH", "/usr/share/omarchy")) / "shell"
     with tempfile.TemporaryDirectory(prefix="pixel-weather-qa-") as tmp:
         base = Path(tmp)
+        language_file = base / "language"
+        language_file.write_text(args.language + "\n")
+        def language_catalog(language):
+            catalog = {}
+            for code in dict.fromkeys(("en", language.split("-")[0], language)):
+                path = args.plugin / "i18n" / f"{code}.json"
+                if path.is_file():
+                    catalog.update(json.loads(path.read_text(encoding="utf-8")))
+            return catalog
+
+        catalog = language_catalog(args.language)
+        weather_label = catalog["Weather"]
+        condition = catalog["Partly cloudy"]
+        notification_city = catalog["Bar & notification city"]
         for directory in ("Commons", "Ui", "services"):
             (base / directory).symlink_to(shell / directory, target_is_directory=True)
         plugin = base / "plugin"
@@ -95,6 +115,10 @@ def main():
         optional = ""
         checks = '''
     var p = panelLoader.item
+    var weatherTab = findNamed(p.qaPopupContent, "nav-weather")
+    if (!weatherTab || weatherTab.text !== WEATHER_LABEL || p.description(2) !== CONDITION_LABEL) {
+      console.error("QA_FAIL: weather interface language"); Qt.exit(1); return
+    }
     var viewport = findNamed(p.qaPopupContent, "weather-viewport")
     if (!viewport) { console.error("QA_FAIL: viewport missing"); Qt.exit(1); return }
     viewport.contentY = 300
@@ -166,7 +190,7 @@ def main():
     if (!notificationSettings.item || !notificationSettings.item.expanded || !notificationSettings.item.config.enabled) {
       console.error("QA_FAIL: notification controls not instantiated"); Qt.exit(1); return
     }
-    if (!hasText(notificationSettings.item, "Lyon") || !hasText(notificationSettings.item, "Bar & notification city")) {
+    if (!hasText(notificationSettings.item, "Lyon") || !hasText(notificationSettings.item, NOTIFICATION_CITY_LABEL)) {
       console.error("QA_FAIL: notifications do not identify the primary city"); Qt.exit(1); return
     }
 '''
@@ -246,9 +270,48 @@ def main():
       })
     })
 '''
+        checks = (checks.replace("WEATHER_LABEL", json.dumps(weather_label))
+                  .replace("CONDITION_LABEL", json.dumps(condition))
+                  .replace("NOTIFICATION_CITY_LABEL", json.dumps(notification_city)))
+        if args.switch_to:
+            target_catalog = language_catalog(args.switch_to)
+            switch_command = ["python3", "-c", "from pathlib import Path; import sys; "
+                              "Path(sys.argv[1]).write_text(sys.argv[2] + '\\n')",
+                              str(language_file), args.switch_to]
+            finish = finish.replace("Qt.quit()", "switchLanguage.running = true")
+            optional += f'''
+  Process {{
+    id: switchLanguage
+    command: {json.dumps(switch_command)}
+    onExited: function(code) {{
+      if (code !== 0) {{ console.error("QA_FAIL: cannot change language fixture"); Qt.exit(1); return }}
+      switchCheck.start()
+    }}
+  }}
+  Timer {{
+    id: switchCheck
+    interval: 50
+    repeat: true
+    property int attempts: 0
+    onTriggered: {{
+      var p = panelLoader.item
+      var tab = findNamed(p.qaPopupContent, "nav-weather")
+      if (Commons.I18n.language === {json.dumps(args.switch_to)} && tab.text === {json.dumps(target_catalog["Weather"])}
+          && p.description(2) === {json.dumps(target_catalog["Partly cloudy"])}) {{
+        stop()
+        console.warn("QA_LANGUAGE_SWITCH_PASS: the loaded weather panel followed the new language")
+        Qt.quit()
+      }} else if (++attempts >= 40) {{
+        console.error("QA_FAIL: loaded panel did not follow language change")
+        Qt.exit(1)
+      }}
+    }}
+  }}
+'''
         (base / "shell.qml").write_text('''//@ pragma OmarchyLoadPatch
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Commons as Commons
 import "plugin" as Weather
 ShellRoot {
@@ -293,7 +356,8 @@ ShellRoot {
 }
 ''')
         env = os.environ.copy()
-        env.update(QT_QPA_PLATFORM="wayland", QT_QUICK_BACKEND="software", XDG_STATE_HOME=str(base / "state"))
+        env.update(QT_QPA_PLATFORM="wayland", QT_QUICK_BACKEND="software", XDG_STATE_HOME=str(base / "state"),
+                   OMARCHY_LANGUAGE_FILE=str(language_file))
         proc = subprocess.run(["timeout", "5s", "quickshell", "--no-color", "-p", str(base)], env=env,
                               text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=15)
         print(proc.stdout, end="")
@@ -309,7 +373,8 @@ ShellRoot {
         args.log.write_text(proc.stdout + "\n".join(verification_notes) + "\n")
         for note in verification_notes:
             print(note)
-        if proc.returncode != 0 or "QA_PASS:" not in proc.stdout or errors:
+        if (proc.returncode != 0 or "QA_PASS:" not in proc.stdout or errors
+                or (args.switch_to and "QA_LANGUAGE_SWITCH_PASS:" not in proc.stdout)):
             if errors:
                 print("\n".join(errors))
             raise SystemExit(1)

@@ -7,6 +7,7 @@ import qs.Commons as Commons
 import qs.Ui
 import qs.Ui as Ui
 import "WeatherModel.js" as WeatherModel
+import "i18n" as L10n
 
 Panel {
   id: root
@@ -134,7 +135,7 @@ Panel {
     return "☁"
   }
   function description(code) {
-    return WeatherModel.description(code)
+    return L10n.Strings.t(WeatherModel.description(code))
   }
   function deg(v) { return Math.round(unit === "F" ? v * 9 / 5 + 32 : v) }
   function degrees(arr, i) { return arr && arr[i] !== undefined && arr[i] !== null ? weatherFormats.number(deg(arr[i])) + "°" : "—" }
@@ -154,11 +155,11 @@ Panel {
     return current && typeof current.temperature_2m==="number" && isFinite(current.temperature_2m) ? weatherFormats.number(deg(current.temperature_2m))+"°" : "—"
   }
   function freshness() {
-    if (loading) return "Updating…"
-    if (!result.updated) return autoRefresh ? "Waiting for data" : "Refresh to load weather"
+    if (loading) return L10n.Strings.t("Updating…")
+    if (!result.updated) return autoRefresh ? L10n.Strings.t("Waiting for data") : L10n.Strings.t("Refresh to load weather")
     if (result.stale === true)
-      return (autoRefresh ? "Offline · " : "Cached · ") + weatherFormats.instant(result.updated)
-    return "Updated at " + weatherFormats.instant(result.updated)
+      return (autoRefresh ? L10n.Strings.t("Offline · ") : L10n.Strings.t("Cached · ")) + weatherFormats.instant(result.updated)
+    return L10n.Strings.t("Updated at %1").arg(weatherFormats.instant(result.updated))
   }
   function bulletin() {
     var probabilities=hourly ? hourly.precipitation_probability : null
@@ -168,16 +169,16 @@ Panel {
       if(typeof v!=="number" || !isFinite(v)) continue
       peak=peak===null?v:Math.max(peak,v)
     }
-    if(peak!==null) return "Next 6 hours · rain / snow chance up to "+weatherFormats.number(peak)+"%"
+    if(peak!==null) return L10n.Strings.t("Next 6 hours · rain / snow chance up to %1%").arg(weatherFormats.number(peak))
     var today=daily && daily.precipitation_probability_max ? daily.precipitation_probability_max[0] : null
-    return typeof today==="number" && isFinite(today) ? "Precipitation chance today: "+weatherFormats.number(today)+" %" : "Additional forecast unavailable."
+    return typeof today==="number" && isFinite(today) ? L10n.Strings.t("Precipitation chance today: %1 %").arg(weatherFormats.number(today)) : L10n.Strings.t("Additional forecast unavailable.")
   }
   function cityKey(c) { return c && c.latitude != null && c.longitude != null ? Number(c.latitude).toFixed(5) + "," + Number(c.longitude).toFixed(5) : "" }
   function number(v, suffix) { return v === undefined || v === null || !isFinite(v) ? "—" : weatherFormats.number(v) + suffix }
   function pollenText() {
     var a = [air.alder_pollen, air.birch_pollen, air.grass_pollen, air.mugwort_pollen, air.olive_pollen, air.ragweed_pollen]
     var valid = a.filter(function(v) { return v !== null && v !== undefined && isFinite(v) })
-    if (!valid.length) return "Unavailable"
+    if (!valid.length) return L10n.Strings.t("Unavailable")
     return number(Math.max.apply(null, valid), " grains/m³")
   }
   function sunProgress() {
@@ -191,18 +192,18 @@ Panel {
   }
   function card(id) {
     var map = {
-      wind: {title:"Wind", value:current ? number(current.wind_speed_10m, " km/h") : "—", detail:WeatherModel.windOrigin(current ? current.wind_direction_10m : null), direction:current ? current.wind_direction_10m : null},
-      humidity: {title:"Humidity", value:current ? number(current.relative_humidity_2m," %") : "—", detail:"Moisture in the air", reading:current ? current.relative_humidity_2m : null},
-      uv: {title:"UV index", value:daily ? value(daily.uv_index_max,0,"") : "—", detail:"Today’s peak · forecast", reading:daily && daily.uv_index_max ? daily.uv_index_max[0] : null},
-      sun: {title:"Sunrise / sunset", value:daily && daily.solar_state && daily.solar_state[0]==="polar_night"?"Polar night":daily && daily.solar_state && daily.solar_state[0]==="polar_day"?"Polar day":(daily && daily.sunrise ? time(daily.sunrise[0]) : "—")+" / "+(daily && daily.sunset ? time(daily.sunset[0]) : "—"), detail:"City local time", progress:sunProgress()},
-      pressure: {title:"Pressure", value:current ? number(current.surface_pressure," hPa") : "—", detail:"At ground level", reading:current ? current.surface_pressure : null},
-      visibility: {title:"Visibility", value:hourly && hourly.visibility && hourly.visibility[hourStart()] != null ? weatherFormats.number(hourly.visibility[hourStart()]/1000,1) + " km" : "—", detail:"Viewing distance · forecast"},
-      precipitation: {title:"Precipitation", value:current && typeof current.precipitation==="number" && isFinite(current.precipitation) && current.precipitation>=0 ? weatherFormats.number(current.precipitation,current.precipitation<10?1:0)+" mm" : "—", detail:"Recent rain / snow amount"},
-      air: {title:"Air quality", value:number(air.european_aqi,""), detail:WeatherModel.airCategory(air.european_aqi)+" · EU AQI"},
-      pollen: {title:"Pollen", value:pollenText(), detail:"Highest type · forecast"}
+      wind: {title:L10n.Strings.t("Wind"), value:current ? number(current.wind_speed_10m, " km/h") : "—", detail:WeatherModel.windOrigin(current ? current.wind_direction_10m : null, function(source) { return L10n.Strings.t(source) }), direction:current ? current.wind_direction_10m : null},
+      humidity: {title:L10n.Strings.t("Humidity"), value:current ? number(current.relative_humidity_2m," %") : "—", detail:L10n.Strings.t("Moisture in the air"), reading:current ? current.relative_humidity_2m : null},
+      uv: {title:L10n.Strings.t("UV index"), value:daily ? value(daily.uv_index_max,0,"") : "—", detail:L10n.Strings.t("Today’s peak · forecast"), reading:daily && daily.uv_index_max ? daily.uv_index_max[0] : null},
+      sun: {title:L10n.Strings.t("Sunrise / sunset"), value:daily && daily.solar_state && daily.solar_state[0]==="polar_night"?L10n.Strings.t("Polar night"):daily && daily.solar_state && daily.solar_state[0]==="polar_day"?L10n.Strings.t("Polar day"):(daily && daily.sunrise ? time(daily.sunrise[0]) : "—")+" / "+(daily && daily.sunset ? time(daily.sunset[0]) : "—"), detail:L10n.Strings.t("City local time"), progress:sunProgress()},
+      pressure: {title:L10n.Strings.t("Pressure"), value:current ? number(current.surface_pressure," hPa") : "—", detail:L10n.Strings.t("At ground level"), reading:current ? current.surface_pressure : null},
+      visibility: {title:L10n.Strings.t("Visibility"), value:hourly && hourly.visibility && hourly.visibility[hourStart()] != null ? weatherFormats.number(hourly.visibility[hourStart()]/1000,1) + " km" : "—", detail:L10n.Strings.t("Viewing distance · forecast")},
+      precipitation: {title:L10n.Strings.t("Precipitation"), value:current && typeof current.precipitation==="number" && isFinite(current.precipitation) && current.precipitation>=0 ? weatherFormats.number(current.precipitation,current.precipitation<10?1:0)+" mm" : "—", detail:L10n.Strings.t("Recent rain / snow amount")},
+      air: {title:L10n.Strings.t("Air quality"), value:number(air.european_aqi,""), detail:L10n.Strings.t(WeatherModel.airCategory(air.european_aqi))+" · EU AQI"},
+      pollen: {title:L10n.Strings.t("Pollen"), value:pollenText(), detail:L10n.Strings.t("Highest type · forecast")}
     }
     var info=map[id] || {title:id, value:"—", detail:""}
-    info.explanation=WeatherModel.explanation(id)
+    info.explanation=L10n.Strings.t(WeatherModel.explanation(id))
     return info
   }
   function run(action, arg) {
@@ -308,7 +309,7 @@ Panel {
           var parsed = JSON.parse(text)
           if (worker.action === "notify-test" || worker.action === "notify") {
             var status = parsed.notification_status || ({})
-            if (worker.action === "notify-test") root.notificationFeedback = status.error || parsed.error || (status.sent ? "Test notification sent." : "Test notification unavailable.")
+            if (worker.action === "notify-test") root.notificationFeedback = status.error || parsed.error || (status.sent ? "Test notification sent." : L10n.Strings.t("Test notification unavailable."))
           } else if (parsed.error && !parsed.data) {
             root.errorText = parsed.error
             if (parsed.city) root.result = parsed
@@ -419,22 +420,22 @@ Panel {
             anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
             width: Math.max(0, parent.width-headerActions.width-Style.space(12))
             spacing: Style.space(3)
-            PText { width: parent.width; text: "Viewing "+root.cityName; font.pixelSize: Style.font.heading; font.bold: true; elide: Text.ElideRight }
+            PText { width: parent.width; text: L10n.Strings.t("Viewing %1").arg(root.cityName); font.pixelSize: Style.font.heading; font.bold: true; elide: Text.ElideRight }
             Row {
               width: parent.width; spacing: Style.space(6)
               PText {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(0, parent.width - (barCityAction.visible ? barCityAction.width + parent.spacing : 0))
-                text: "Bar weather: "+root.primaryCityName
+                text: L10n.Strings.t("Bar weather: %1").arg(root.primaryCityName)
                 color: root.mutedText; font.pixelSize: Style.font.bodySmall; elide: Text.ElideRight
               }
               Ui.Button {
                 id: barCityAction
-                objectName: "use-in-bar"; text: "Use in bar"
+                objectName: "use-in-bar"; text: L10n.Strings.t("Use in bar")
                 visible: !root.searching && !!root.result.city && !root.viewingPrimary
                 enabled: !root.loading; focusable: true; bordered: true
                 height: Style.space(24); fontSize: Style.font.bodySmall; horizontalPadding: Style.space(6)
-                tooltipText: "Use the viewed city for bar weather and notifications"
+                tooltipText: L10n.Strings.t("Use the viewed city for bar weather and notifications")
                 onClicked: root.run("primary",root.cityKey(root.result.city))
               }
             }
@@ -450,18 +451,18 @@ Panel {
             spacing: Style.space(8)
             Ui.Button {
               objectName: "open-cities"
-              text: root.searching ? "Close" : "Cities"; focusable: true; bordered: true
+              text: root.searching ? L10n.Strings.t("Close") : L10n.Strings.t("Cities"); focusable: true; bordered: true
               height: Style.space(34); fontSize: Style.font.bodySmall
               selected: root.searching
-              Accessible.name: root.searching ? "Close city picker" : "Choose a city"
+              Accessible.name: root.searching ? L10n.Strings.t("Close city picker") : L10n.Strings.t("Choose a city")
               onClicked: { root.searching=!root.searching; scope.resetForOpening(); if(root.searching) {cityInput.clear();Qt.callLater(function(){cityInput.forceActiveFocus()})} }
             }
             Ui.Button {
               objectName: "refresh-weather"
               width: Style.space(34); height: Style.space(34)
               focusable: true; bordered: true; enabled: !root.loading
-              Accessible.name: "Refresh weather"
-              tooltipText: root.loading ? "Updating weather…" : "Refresh weather · at most once per minute"
+              Accessible.name: L10n.Strings.t("Refresh weather")
+              tooltipText: root.loading ? L10n.Strings.t("Updating weather…") : L10n.Strings.t("Refresh weather · at most once per minute")
               MetricIcon { anchors.centerIn: parent; width: Style.space(18); height: width; kind: "refresh"; Accessible.ignored: true }
               onClicked: root.refresh()
             }
@@ -469,7 +470,7 @@ Panel {
               objectName: "nav-settings"
               width: Style.space(34); height: Style.space(34)
               focusable: true; bordered: true; selected: root.activePage === "settings"
-              Accessible.name: "Weather settings"; tooltipText: "Weather settings"
+              Accessible.name: L10n.Strings.t("Weather settings"); tooltipText: L10n.Strings.t("Weather settings")
               MetricIcon { anchors.centerIn: parent; width: Style.space(18); height: width; kind: "settings"; Accessible.ignored: true }
               onClicked: root.showPage(root.activePage === "settings" ? "weather" : "settings")
             }
@@ -480,8 +481,8 @@ Panel {
           Row {
             id: pageTabs
             spacing: Style.space(8)
-            Ui.Button { objectName: "nav-weather"; text: "Weather"; height: Style.space(34); focusable: true; bordered: true; selected: root.activePage === "weather" && !root.searching; onClicked: root.showPage("weather") }
-            Ui.Button { objectName: "nav-maps"; text: "Maps"; height: Style.space(34); focusable: true; bordered: true; selected: root.activePage === "maps" && !root.searching; onClicked: root.showPage("maps") }
+            Ui.Button { objectName: "nav-weather"; text: L10n.Strings.t("Weather"); height: Style.space(34); focusable: true; bordered: true; selected: root.activePage === "weather" && !root.searching; onClicked: root.showPage("weather") }
+            Ui.Button { objectName: "nav-maps"; text: L10n.Strings.t("Maps"); height: Style.space(34); focusable: true; bordered: true; selected: root.activePage === "maps" && !root.searching; onClicked: root.showPage("maps") }
           }
           FavoriteCities {
             objectName: "favorite-cities"
@@ -507,14 +508,14 @@ Panel {
           width: vertical.width; spacing: Style.space(20)
           Column {
             width: parent.width; spacing: Style.space(12); visible: root.searching
-            PText { text: "Change city"; font.pixelSize: Style.font.subtitle; font.bold: true }
+            PText { text: L10n.Strings.t("Change city"); font.pixelSize: Style.font.subtitle; font.bold: true }
             Ui.TextField {
               id: cityInput
               objectName: "city-input"
               width: parent.width
-              placeholderText: "City or latitude, longitude"
+              placeholderText: L10n.Strings.t("City or latitude, longitude")
               maximumLength: 80
-              Accessible.name: "Search for a city"
+              Accessible.name: L10n.Strings.t("Search for a city")
               onTextEdited: root.queueSearch(text)
               onAccepted: root.search(text)
               Keys.onDownPressed: function(event) {
@@ -522,7 +523,7 @@ Panel {
                 else event.accepted=false
               }
             }
-            PText { objectName: "city-search-status"; width: parent.width; text: root.searchQuery.length<2?"Type at least 2 characters.":root.searchBusy?"Searching…":root.searchMessage; visible: text!==""; font.pixelSize: Style.font.bodySmall; color: root.mutedText; wrapMode: Text.WordWrap }
+            PText { objectName: "city-search-status"; width: parent.width; text: root.searchQuery.length<2?L10n.Strings.t("Type at least 2 characters."):root.searchBusy?L10n.Strings.t("Searching…"):L10n.Strings.t(root.searchMessage); visible: text!==""; font.pixelSize: Style.font.bodySmall; color: root.mutedText; wrapMode: Text.WordWrap }
             CityList {
               visible: root.searchQuery.length<2
               width: parent.width; cities: root.cities; currentCity: root.result.city || null; primaryCity: root.primaryCity; busy: root.loading
@@ -531,7 +532,7 @@ Panel {
               onMoveRequested: function(key,direction) { root.run("move-city",JSON.stringify({key:key,direction:direction})) }
               onRemoveRequested: function(key) { root.run("remove",key) }
             }
-            PText { visible: root.suggestions.length>0; text: "Results"; font.pixelSize: Style.font.subtitle; font.bold: true }
+            PText { visible: root.suggestions.length>0; text: L10n.Strings.t("Results"); font.pixelSize: Style.font.subtitle; font.bold: true }
             Repeater {
               id: cityResults
               model: root.suggestions
@@ -545,7 +546,7 @@ Panel {
               }
             }
           }
-          PText { width: parent.width; visible: root.errorText!==""; text: root.errorText; color: Commons.Color.urgent; font.pixelSize: Style.font.bodySmall; wrapMode: Text.WordWrap }
+          PText { width: parent.width; visible: root.errorText!==""; text: L10n.Strings.t(root.errorText); color: Commons.Color.urgent; font.pixelSize: Style.font.bodySmall; wrapMode: Text.WordWrap }
           Column {
             id: weatherView
             width: parent.width; spacing: Style.space(20)
@@ -561,10 +562,10 @@ Panel {
                   anchors.left: parent.left; anchors.leftMargin: Style.space(16)
                   anchors.top: parent.top; anchors.topMargin: Style.space(14)
                   width: parent.width*0.56; spacing: Style.space(3)
-                  PText { width: parent.width; text: root.current ? "Now · "+root.description(root.current.weather_code) : root.loading ? "Refreshing…" : "Weather unavailable"; font.pixelSize: Style.font.subtitle; font.bold: true; elide: Text.ElideRight }
+                  PText { width: parent.width; text: root.current ? L10n.Strings.t("Now · ")+root.description(root.current.weather_code) : root.loading ? L10n.Strings.t("Refreshing…") : L10n.Strings.t("Weather unavailable"); font.pixelSize: Style.font.subtitle; font.bold: true; elide: Text.ElideRight }
                   PText { text: root.barDegrees(); font.pixelSize: Style.font.displayLarge*2; font.weight: Font.Light }
-                  PText { width: parent.width; text: root.current && root.current.apparent_temperature!=null ? "Feels like " + weatherFormats.number(root.deg(root.current.apparent_temperature)) + "°"+root.unit : "Feels-like temperature unavailable"; color: root.mutedText; font.pixelSize: Style.font.bodySmall }
-                  PText { text: "Low " + root.degrees(root.daily?root.daily.temperature_2m_min:null,0) + "   High " + root.degrees(root.daily?root.daily.temperature_2m_max:null,0); color: root.mutedText; font.pixelSize: Style.font.bodySmall }
+                  PText { width: parent.width; text: root.current && root.current.apparent_temperature!=null ? L10n.Strings.t("Feels like %1").arg(weatherFormats.number(root.deg(root.current.apparent_temperature)) + "°" + root.unit) : L10n.Strings.t("Feels-like temperature unavailable"); color: root.mutedText; font.pixelSize: Style.font.bodySmall }
+                  PText { text: L10n.Strings.t("Low ") + root.degrees(root.daily?root.daily.temperature_2m_min:null,0) + "   " + L10n.Strings.t("High ") + root.degrees(root.daily?root.daily.temperature_2m_max:null,0); color: root.mutedText; font.pixelSize: Style.font.bodySmall }
                 }
                 Sky {
                   anchors.right: parent.right; anchors.rightMargin: Style.space(12)
@@ -595,11 +596,12 @@ Panel {
             width: parent.width; spacing: Style.space(16)
             visible: root.activePage === "maps" && !root.searching
             Row {
+              width: parent.width
               spacing: Style.space(8)
-              Ui.Button { objectName: "map-radar"; text: "Past rain · Radar"; focusable: true; bordered: true; selected: root.mapPage==="radar"; onClicked: {root.mapPage="radar";scope.resetForOpening()} }
-              Ui.Button { objectName: "map-forecast"; text: "Upcoming weather"; focusable: true; bordered: true; selected: root.mapPage==="forecast"; onClicked: {root.mapPage="forecast";scope.resetForOpening()} }
+              Ui.Button { objectName: "map-radar"; width: Math.min(implicitWidth, (parent.width - parent.spacing) / 2); text: L10n.Strings.t("Past rain · Radar"); focusable: true; bordered: true; selected: root.mapPage==="radar"; onClicked: {root.mapPage="radar";scope.resetForOpening()} }
+              Ui.Button { objectName: "map-forecast"; width: Math.min(implicitWidth, (parent.width - parent.spacing) / 2); text: L10n.Strings.t("Upcoming weather"); focusable: true; bordered: true; selected: root.mapPage==="forecast"; onClicked: {root.mapPage="forecast";scope.resetForOpening()} }
             }
-            PText { width: parent.width; text: root.mapPage==="radar"?"Observed rain and snow · recent hours":"Predicted weather · next 24 hours"; color: root.mutedText; font.pixelSize: Style.font.bodySmall; wrapMode: Text.WordWrap }
+            PText { width: parent.width; text: root.mapPage==="radar"?L10n.Strings.t("Observed rain and snow · recent hours"):L10n.Strings.t("Predicted weather · next 24 hours"); color: root.mutedText; font.pixelSize: Style.font.bodySmall; wrapMode: Text.WordWrap }
             Radar {
               formats: weatherFormats; width: parent.width; city: Object.assign({},root.result.city || {},{timezone:root.result.data?root.result.data.timezone:""})
               onForecastRequested: {if(Math.abs(Number(root.result.city.latitude))>85.05112878)root.showPage("weather");else{root.mapPage="forecast";scope.resetForOpening()}}
@@ -615,27 +617,27 @@ Panel {
           Column {
             width: parent.width; spacing: Style.space(16)
             visible: root.activePage==="settings" && !root.searching
-            PText { text: "Settings"; font.pixelSize: Style.font.heading; font.bold: true }
-            Ui.Toggle { width: parent.width; label: "Automatic refresh"; checked: root.autoRefresh; enabled: !root.loading; onClicked: root.setAutoRefresh(!root.autoRefresh) }
+            PText { text: L10n.Strings.t("Settings"); font.pixelSize: Style.font.heading; font.bold: true }
+            Ui.Toggle { width: parent.width; label: L10n.Strings.t("Automatic refresh"); checked: root.autoRefresh; enabled: !root.loading; onClicked: root.setAutoRefresh(!root.autoRefresh) }
             Row {
               width: parent.width; spacing: Style.space(12)
-              PText { anchors.verticalCenter: parent.verticalCenter; width: Math.max(0,parent.width-units.implicitWidth-Style.space(12)); text: "Temperatures"; font.pixelSize: Style.font.body }
-              Ui.ButtonGroup { id: units; objectName: "unit-selector"; options: [{value:"system",label:"System"},{value:"C",label:"°C"},{value:"F",label:"°F"}]; value: root.temperatureMode; onChanged: function(value) {root.setTemperatureMode(value)} }
+              PText { anchors.verticalCenter: parent.verticalCenter; width: Math.max(0,parent.width-units.implicitWidth-Style.space(12)); text: L10n.Strings.t("Temperatures"); font.pixelSize: Style.font.body; wrapMode: Text.WordWrap }
+              Ui.ButtonGroup { id: units; objectName: "unit-selector"; options: [{value:"system",label:L10n.Strings.t("System")},{value:"C",label:"°C"},{value:"F",label:"°F"}]; value: root.temperatureMode; onChanged: function(value) {root.setTemperatureMode(value)} }
             }
             Row {
               width: parent.width; spacing: Style.space(12)
-              PText { anchors.verticalCenter: parent.verticalCenter; width: Math.max(0,parent.width-formatsSelector.implicitWidth-Style.space(12)); text: "Date and number formats"; font.pixelSize: Style.font.body }
-              Ui.ButtonGroup { id: formatsSelector; objectName: "format-selector"; options: [{value:"english",label:"English"},{value:"system",label:"System"}]; value: root.formatMode; onChanged: function(value) {root.setFormatMode(value)} }
+              PText { anchors.verticalCenter: parent.verticalCenter; width: Math.max(0,parent.width-formatsSelector.implicitWidth-Style.space(12)); text: L10n.Strings.t("Date and number formats"); font.pixelSize: Style.font.body; wrapMode: Text.WordWrap }
+              Ui.ButtonGroup { id: formatsSelector; objectName: "format-selector"; options: [{value:"english",label:L10n.Strings.t("English")},{value:"system",label:L10n.Strings.t("System")}]; value: root.formatMode; onChanged: function(value) {root.setFormatMode(value)} }
             }
-            PText { width: parent.width; text: "Interface stays in English. Forecast times follow the selected city."; color: root.mutedText; wrapMode: Text.WordWrap; font.pixelSize: Style.font.bodySmall }
-            Ui.Button { objectName: "edit-cards"; text: root.editingCards?"Done customizing":"Customize cards"; focusable: true; bordered: true; onClicked: root.editingCards=!root.editingCards }
+            PText { width: parent.width; text: L10n.Strings.t("Forecast times follow the selected city."); color: root.mutedText; wrapMode: Text.WordWrap; font.pixelSize: Style.font.bodySmall }
+            Ui.Button { objectName: "edit-cards"; text: root.editingCards?L10n.Strings.t("Done customizing"):L10n.Strings.t("Customize cards"); focusable: true; bordered: true; onClicked: root.editingCards=!root.editingCards }
           }
           Column {
             width: parent.width; spacing: Style.space(10)
             visible: !root.searching && (root.activePage==="weather" || root.activePage==="settings" && root.editingCards)
-            PText { id: measurementHeading; objectName: "measurements-heading"; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.activePage==="settings"?"Visible cards and order":"Measurements"; font.pixelSize: Style.font.subtitle; font.bold: true }
-            PText { width: parent.width; visible: root.airEnvelope.city_key===root.viewedKey ? root.airEnvelope.stale===true : !!root.result.data && root.result.data.air_stale===true; text: airWorker.running?"Air / pollen: updating separately…":"Air / pollen: cached or unavailable. Coverage varies by region."; color:root.mutedText; font.pixelSize:Style.font.bodySmall; wrapMode:Text.WordWrap }
-            Ui.Button { objectName: "measurement-help"; text: root.measurementHelp?"Hide explanations":"Explain these measurements"; focusable: true; fontSize: Style.font.bodySmall; onClicked: {root.measurementHelp=!root.measurementHelp;Qt.callLater(scope.revealMeasurements)} }
+            PText { id: measurementHeading; objectName: "measurements-heading"; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.activePage==="settings"?L10n.Strings.t("Visible cards and order"):L10n.Strings.t("Measurements"); font.pixelSize: Style.font.subtitle; font.bold: true }
+            PText { width: parent.width; visible: root.airEnvelope.city_key===root.viewedKey ? root.airEnvelope.stale===true : !!root.result.data && root.result.data.air_stale===true; text: airWorker.running?L10n.Strings.t("Air / pollen: updating separately…"):L10n.Strings.t("Air / pollen: cached or unavailable. Coverage varies by region."); color:root.mutedText; font.pixelSize:Style.font.bodySmall; wrapMode:Text.WordWrap }
+            Ui.Button { objectName: "measurement-help"; text: root.measurementHelp?L10n.Strings.t("Hide explanations"):L10n.Strings.t("Explain these measurements"); focusable: true; fontSize: Style.font.bodySmall; onClicked: {root.measurementHelp=!root.measurementHelp;Qt.callLater(scope.revealMeasurements)} }
             Column {
               width: parent.width; spacing: Style.space(10); visible: root.measurementHelp
               Repeater {
@@ -662,12 +664,12 @@ Panel {
             visible: root.activePage==="settings" && !root.searching
             NotificationSettings {
               width: parent.width; embedded: true
-              config: root.notificationConfig; primaryCityName: root.primaryCityName; busy: root.loading; feedback: root.notificationFeedback
+              config: root.notificationConfig; primaryCityName: root.primaryCityName; busy: root.loading; feedback: L10n.Strings.t(root.notificationFeedback)
               onChanged: function(patch) {root.run("notifications",JSON.stringify(patch))}
               onTestRequested: {root.notificationFeedback="Sending…";root.run("notify-test")}
             }
             PText { width: parent.width; text: "OWEE " + root.pluginVersion; color: root.mutedText; font.pixelSize: Style.font.bodySmall }
-            PText { width: parent.width; text: "Weather: Open-Meteo · Air: CAMS ENSEMBLE"; color: root.mutedText; font.pixelSize: Style.font.bodySmall; wrapMode: Text.WordWrap }
+            PText { width: parent.width; text: L10n.Strings.t("Weather: Open-Meteo · Air: CAMS ENSEMBLE"); color: root.mutedText; font.pixelSize: Style.font.bodySmall; wrapMode: Text.WordWrap }
           }
         }
       }

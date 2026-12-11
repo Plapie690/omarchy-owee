@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import qs.Commons as Commons
 import qs.Ui as Ui
+import "i18n" as L10n
 
 Item {
   id: root
@@ -15,7 +16,7 @@ Item {
   implicitHeight: Commons.Style.space(38)
   height: implicitHeight
   Accessible.role: Accessible.Grouping
-  Accessible.name: "Favorite cities"
+  Accessible.name: L10n.Strings.t("Favorite cities")
 
   function cityKey(city) {
     if (!city || city.latitude == null || city.longitude == null
@@ -71,7 +72,7 @@ Item {
           required property var modelData
           required property int index
           readonly property string key: root.cityKey(modelData)
-          readonly property string name: modelData && typeof modelData.name === "string" ? modelData.name : "City"
+          readonly property string name: modelData && typeof modelData.name === "string" ? modelData.name : L10n.Strings.t("City")
           readonly property bool primary: root.primaryKey !== "" && key === root.primaryKey
           objectName: "favorite-city-" + index
           text: name
@@ -85,8 +86,8 @@ Item {
           focusable: true
           selected: root.currentKey !== "" && key === root.currentKey
           enabled: !root.busy
-          Accessible.name: "View " + name + (primary ? ", bar and notification city" : "")
-          tooltipText: name + (modelData && modelData.country ? " · " + modelData.country : "") + (primary ? " · Bar & notifications" : "")
+          Accessible.name: L10n.Strings.t(primary ? "View %1, bar and notification city" : "View %1").arg(name)
+          tooltipText: name + (modelData && modelData.country ? " · " + modelData.country : "") + (primary ? " · " + L10n.Strings.t("Bar & notifications") : "")
           onClicked: root.citySelected(modelData)
           onActiveFocusChanged: if (activeFocus) root.reveal(index)
         }

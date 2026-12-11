@@ -32,6 +32,7 @@ def prepare(base):
     for source in ROOT.iterdir():
         if source.is_file() and source.suffix in (".qml", ".js", ".py", ".json"):
             shutil.copy2(source, plugin / source.name)
+    shutil.copytree(ROOT / "i18n", plugin / "i18n")
     # Exercise actual watchdog termination without extending the GUI suite by 50s.
     for name in ("Radar.qml", "ForecastMap.qml"):
         text = (plugin / name).read_text()
@@ -122,6 +123,7 @@ def main():
         prepare(base)
         env = os.environ.copy()
         env.update(QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software", TZ="UTC",
+                   OMARCHY_LANGUAGE_FILE=str(base / "language"),
                    XDG_STATE_HOME=str(base / "state"), XDG_CACHE_HOME=str(base / "cache"),
                    XDG_CONFIG_HOME=str(base / "config"), XDG_DATA_HOME=str(base / "data"),
                    PYTHONDONTWRITEBYTECODE="1")

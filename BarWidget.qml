@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Commons
 import qs.Ui
+import "i18n" as L10n
 
 BarWidget {
   id: root
@@ -38,9 +39,9 @@ BarWidget {
     readonly property real nativeBearings: Math.max(0, Style.bar.statusSlot - Style.bar.iconCanvas)
     implicitWidth: vertical ? barSize : weatherContent.implicitWidth + nativeBearings
     implicitHeight: vertical ? weatherContent.implicitHeight + nativeBearings : barSize
-    tooltipText: "OWEE 1.3.5 · click to open"
+    tooltipText: L10n.Strings.t("OWEE %1 · click to open").arg("1.3.5")
     Accessible.role: Accessible.Button
-    Accessible.name: "Weather: " + (loader.item ? loader.item.barTemperature : "—")
+    Accessible.name: L10n.Strings.t("Weather: %1").arg(loader.item ? loader.item.barTemperature : "—")
     Accessible.onPressAction: if (loader.item) loader.item.toggle()
     Item {
       id: weatherContent

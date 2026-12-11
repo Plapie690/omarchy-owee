@@ -124,9 +124,11 @@ def main():
         plugin.mkdir()
         for name in ("CityList.qml", "PText.qml"):
             shutil.copy2(ROOT / name, plugin / name)
+        shutil.copytree(ROOT / "i18n", plugin / "i18n")
         commons = base / "imports/qs/Commons"
         commons.mkdir(parents=True)
-        (commons / "qmldir").write_text("module qs.Commons\nsingleton Color 1.0 Color.qml\nsingleton Style 1.0 Style.qml\n")
+        (commons / "qmldir").write_text("module qs.Commons\nsingleton Color 1.0 Color.qml\nsingleton Style 1.0 Style.qml\nTranslations 1.0 Translations.qml\n")
+        (commons / "Translations.qml").write_text('import QtQuick\nQtObject { property var directory; function t(source) { return source } }\n')
         (commons / "Color.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property color foreground: "#eeeeee"; property color background: "#181a20"; property color accent: "#88aaff" }\n')
         (commons / "Style.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property string fontFamily: "sans-serif"; property int cornerRadius:0; property QtObject font: QtObject { property int body:12; property int bodySmall:11; property int subtitle:14 }; function space(n) { return n } }\n')
         (base / "tst_citylist.qml").write_text(QML)

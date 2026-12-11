@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Commons as Commons
 import qs.Ui as Ui
+import "i18n" as L10n
 
 Rectangle {
   id: root
@@ -58,7 +59,7 @@ Rectangle {
       width: fieldWidth
       from: number.minimum; to: number.maximum; stepSize: number.step; value: number.currentValue
       onModified: function(value) { number.edited(value) }
-      Component.onCompleted: field.Accessible.name = number.label
+      Binding { target: numberField.field.Accessible; property: "name"; value: number.label }
     }
   }
 
@@ -99,76 +100,76 @@ Rectangle {
       PText {
         anchors.left: parent.left; anchors.right: headerAction.left
         anchors.rightMargin: Commons.Style.space(12); anchors.verticalCenter: parent.verticalCenter
-        text: "Notifications"; font.bold: true; font.pixelSize: Commons.Style.font.title
+        text: L10n.Strings.t("Notifications"); font.bold: true; font.pixelSize: Commons.Style.font.title
         elide: Text.ElideRight
       }
       Ui.Button {
         id: headerAction
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         visible: !root.embedded
-        text: root.expanded ? "Collapse" : "Configure"
+        text: root.expanded ? L10n.Strings.t("Collapse") : L10n.Strings.t("Configure")
         focusable: true
         fontSize: Commons.Style.font.bodySmall
         onClicked: root.expanded = !root.expanded
         Accessible.role: Accessible.Button
-        Accessible.name: "Configure weather notifications"
+        Accessible.name: L10n.Strings.t("Configure weather notifications")
         Accessible.onPressAction: root.expanded = !root.expanded
       }
     }
     PText {
       width: parent.width
       visible: !root.controlsVisible
-      text: root.config.enabled ? "Enabled · " + (root.config.daily ? "daily summary and thresholds" : "weather thresholds") : "Disabled"
+      text: root.config.enabled ? L10n.Strings.t("Enabled · ") + (root.config.daily ? L10n.Strings.t("daily summary and thresholds") : L10n.Strings.t("weather thresholds")) : L10n.Strings.t("Disabled")
       color: root.muted; font.pixelSize: Commons.Style.font.bodySmall
     }
     Column {
       width: parent.width; spacing: Commons.Style.space(8); visible: root.controlsVisible
-      ToggleRow { label: "Enable notifications"; enabled: !root.busy; checked: root.config.enabled === true; onToggled: root.changed({enabled: !checked}) }
+      ToggleRow { label: L10n.Strings.t("Enable notifications"); enabled: !root.busy; checked: root.config.enabled === true; onToggled: root.changed({enabled: !checked}) }
       PText {
         width: parent.width
-        text: "Bar & notification city" + (root.primaryCityName ? ": " + root.primaryCityName : "") + ". Open-Meteo forecasts, not official alerts."
+        text: L10n.Strings.t("%1. Open-Meteo forecasts, not official alerts.").arg(L10n.Strings.t("Bar & notification city") + (root.primaryCityName ? ": " + root.primaryCityName : ""))
         wrapMode: Text.WordWrap; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall
       }
       Column {
         width: parent.width; spacing: Commons.Style.space(4)
         enabled: root.config.enabled === true && !root.busy; opacity: enabled ? 1 : 0.55
-        ToggleRow { label: "Upcoming precipitation"; checked: root.config.rain === true; onToggled: root.changed({rain: !checked}) }
-        NumberRow { label: "Minimum probability (%)"; currentValue: root.config.rain_probability || 60; minimum: 10; maximum: 100; step: 10; enabled: root.config.rain === true; onEdited: function(value) { root.changed({rain_probability: value}) } }
-        NumberRow { label: "Precipitation window (hours)"; currentValue: root.config.rain_hours || 3; minimum: 1; maximum: 6; enabled: root.config.rain === true; onEdited: function(value) { root.changed({rain_hours: value}) } }
-        ToggleRow { label: "Strong wind"; checked: root.config.wind === true; onToggled: root.changed({wind: !checked}) }
-        NumberRow { label: "Wind threshold (km/h)"; currentValue: root.config.wind_kmh || 50; minimum: 10; maximum: 150; step: 5; enabled: root.config.wind === true; onEdited: function(value) { root.changed({wind_kmh: value}) } }
-        ToggleRow { label: "High UV index today"; checked: root.config.uv === true; onToggled: root.changed({uv: !checked}) }
-        NumberRow { label: "UV threshold (daily maximum)"; currentValue: root.config.uv_index || 6; minimum: 1; maximum: 15; enabled: root.config.uv === true; onEdited: function(value) { root.changed({uv_index: value}) } }
-        ToggleRow { label: "Daily summary"; checked: root.config.daily === true; onToggled: root.changed({daily: !checked}) }
-        TimeRow { label: "Summary time (desktop)"; currentValue: root.config.daily_time || "08:00"; enabled: root.config.daily === true; onEdited: function(value) { root.changed({daily_time: value}) } }
-        ToggleRow { label: "Quiet hours"; checked: root.config.quiet_enabled !== false; onToggled: root.changed({quiet_enabled: !checked}) }
-        TimeRow { label: "Quiet hours start (desktop)"; currentValue: root.config.quiet_start || "22:00"; enabled: root.config.quiet_enabled !== false; onEdited: function(value) { root.changed({quiet_start: value}) } }
-        TimeRow { label: "Quiet hours end (desktop)"; currentValue: root.config.quiet_end || "07:00"; enabled: root.config.quiet_enabled !== false; onEdited: function(value) { root.changed({quiet_end: value}) } }
-        NumberRow { label: "Repeat interval per alert (min)"; currentValue: root.config.cooldown_minutes || 180; minimum: 30; maximum: 1440; step: 30; onEdited: function(value) { root.changed({cooldown_minutes: value}) } }
+        ToggleRow { label: L10n.Strings.t("Upcoming precipitation"); checked: root.config.rain === true; onToggled: root.changed({rain: !checked}) }
+        NumberRow { label: L10n.Strings.t("Minimum probability (%)"); currentValue: root.config.rain_probability || 60; minimum: 10; maximum: 100; step: 10; enabled: root.config.rain === true; onEdited: function(value) { root.changed({rain_probability: value}) } }
+        NumberRow { label: L10n.Strings.t("Precipitation window (hours)"); currentValue: root.config.rain_hours || 3; minimum: 1; maximum: 6; enabled: root.config.rain === true; onEdited: function(value) { root.changed({rain_hours: value}) } }
+        ToggleRow { label: L10n.Strings.t("Strong wind"); checked: root.config.wind === true; onToggled: root.changed({wind: !checked}) }
+        NumberRow { label: L10n.Strings.t("Wind threshold (km/h)"); currentValue: root.config.wind_kmh || 50; minimum: 10; maximum: 150; step: 5; enabled: root.config.wind === true; onEdited: function(value) { root.changed({wind_kmh: value}) } }
+        ToggleRow { label: L10n.Strings.t("High UV index today"); checked: root.config.uv === true; onToggled: root.changed({uv: !checked}) }
+        NumberRow { label: L10n.Strings.t("UV threshold (daily maximum)"); currentValue: root.config.uv_index || 6; minimum: 1; maximum: 15; enabled: root.config.uv === true; onEdited: function(value) { root.changed({uv_index: value}) } }
+        ToggleRow { label: L10n.Strings.t("Daily summary"); checked: root.config.daily === true; onToggled: root.changed({daily: !checked}) }
+        TimeRow { label: L10n.Strings.t("Summary time (desktop)"); currentValue: root.config.daily_time || "08:00"; enabled: root.config.daily === true; onEdited: function(value) { root.changed({daily_time: value}) } }
+        ToggleRow { label: L10n.Strings.t("Quiet hours"); checked: root.config.quiet_enabled !== false; onToggled: root.changed({quiet_enabled: !checked}) }
+        TimeRow { label: L10n.Strings.t("Quiet hours start (desktop)"); currentValue: root.config.quiet_start || "22:00"; enabled: root.config.quiet_enabled !== false; onEdited: function(value) { root.changed({quiet_start: value}) } }
+        TimeRow { label: L10n.Strings.t("Quiet hours end (desktop)"); currentValue: root.config.quiet_end || "07:00"; enabled: root.config.quiet_enabled !== false; onEdited: function(value) { root.changed({quiet_end: value}) } }
+        NumberRow { label: L10n.Strings.t("Repeat interval per alert (min)"); currentValue: root.config.cooldown_minutes || 180; minimum: 30; maximum: 1440; step: 30; onEdited: function(value) { root.changed({cooldown_minutes: value}) } }
       }
       Ui.Button {
         width: parent.width
-        text: root.detailsExpanded ? "Hide details" : "Behavior and timing"
+        text: root.detailsExpanded ? L10n.Strings.t("Hide details") : L10n.Strings.t("Behavior and timing")
         fontSize: Commons.Style.font.bodySmall
         focusable: true
         onClicked: root.detailsExpanded = !root.detailsExpanded
         Accessible.role: Accessible.Button
-        Accessible.name: "Notification behavior details"
+        Accessible.name: L10n.Strings.t("Notification behavior details")
         Accessible.onPressAction: root.detailsExpanded = !root.detailsExpanded
       }
       PText {
         width: parent.width; visible: root.detailsExpanded
-        text: "The summary and quiet hours use this desktop clock. Omarchy Do Not Disturb takes priority. Rules use recent data and pause when automatic refresh is disabled."
+        text: L10n.Strings.t("The summary and quiet hours use this desktop clock. Omarchy Do Not Disturb takes priority. Rules use recent data and pause when automatic refresh is disabled.")
         wrapMode: Text.WordWrap; color: root.muted; font.pixelSize: Commons.Style.font.bodySmall
       }
       Ui.Button {
         width: parent.width; enabled: !root.busy
-        text: "Send test notification"
+        text: L10n.Strings.t("Send test notification")
         fontSize: Commons.Style.font.bodySmall
         focusable: true
         onClicked: root.testRequested()
         Accessible.role: Accessible.Button
-        Accessible.name: "Send a test weather notification"
+        Accessible.name: L10n.Strings.t("Send a test weather notification")
         Accessible.onPressAction: root.testRequested()
       }
       PText {

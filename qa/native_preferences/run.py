@@ -54,6 +54,7 @@ def main():
         (base / 'shell.qml').write_text((HERE / 'tst_preferences.qml').read_text())
         env = os.environ.copy()
         env.update(QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QT_SCALE_FACTOR=str(args.scale),
+                   OMARCHY_LANGUAGE_FILE=str(base / 'language'),
                    XDG_STATE_HOME=str(base / 'state'), XDG_CACHE_HOME=str(base / 'cache'))
         result = subprocess.run(['timeout', '25s', 'quickshell', '--no-color', '-p', str(base)],
                                 env=env, text=True, stdout=subprocess.PIPE,

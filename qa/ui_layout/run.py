@@ -168,6 +168,7 @@ def main():
             "if name=='weather':\n", "if name=='weather':\n    if action=='load':time.sleep(0.3)\n", 1))
         env = os.environ.copy()
         env.update(QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software", QT_SCALE_FACTOR=str(args.scale),
+                   OMARCHY_LANGUAGE_FILE=str(base / "language"),
                    XDG_STATE_HOME=str(base / "state"), XDG_CACHE_HOME=str(base / "cache"))
         proc = subprocess.run(["timeout", "35s", "quickshell", "--no-color", "-p", str(base)], env=env,
                               text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=40)
